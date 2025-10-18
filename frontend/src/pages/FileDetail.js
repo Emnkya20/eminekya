@@ -85,11 +85,41 @@ const FileDetail = () => {
                   <p className="font-medium" data-testid="tc-no">{file?.debtor_tc_no}</p>
                 </div>
               )}
+              {file?.execution_office && (
+                <div>
+                  <p className="text-sm text-gray-600">İcra Dairesi</p>
+                  <p className="font-medium">{file?.execution_office}</p>
+                </div>
+              )}
+              {file?.city && (
+                <div>
+                  <p className="text-sm text-gray-600">İl</p>
+                  <p className="font-medium">{file?.city}</p>
+                </div>
+              )}
+              {file?.notification_date && (
+                <div>
+                  <p className="text-sm text-gray-600">Tebligat Çıkış Tarihi</p>
+                  <p className="font-medium">{file?.notification_date}</p>
+                </div>
+              )}
+              {file?.finalization_date && (
+                <div>
+                  <p className="text-sm text-gray-600">Kesinleşme Tarihi</p>
+                  <p className="font-medium">{file?.finalization_date}</p>
+                </div>
+              )}
             </div>
 
             <div className="border-t pt-6">
               <h3 className="text-lg font-semibold mb-4">Finansal Bilgiler</h3>
-              <div className="grid grid-cols-3 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+                {file?.our_receivable > 0 && (
+                  <div className="bg-blue-50 p-4 rounded-lg">
+                    <p className="text-sm text-blue-700">Bizim Alacağımız</p>
+                    <p className="text-lg font-bold text-blue-600">{formatCurrency(file?.our_receivable)}</p>
+                  </div>
+                )}
                 <div className="bg-red-50 p-4 rounded-lg">
                   <p className="text-sm text-red-700">Toplam Borç</p>
                   <p className="text-xl font-bold text-red-600" data-testid="total-debt">{formatCurrency(file?.total_debt)}</p>
@@ -104,6 +134,50 @@ const FileDetail = () => {
                 </div>
               </div>
             </div>
+
+            {(file?.payment_plan || file?.creditor_files || file?.sgk_status || file?.bank_letters || file?.takas_bank || file?.postal_check) && (
+              <div className="border-t pt-6 mt-6">
+                <h3 className="text-lg font-semibold mb-3">Ek Bilgiler</h3>
+                <div className="space-y-2 text-sm">
+                  {file?.payment_plan && (
+                    <div className="flex">
+                      <span className="text-gray-600 w-40">Ödeme Planı:</span>
+                      <span className="font-medium">{file.payment_plan}</span>
+                    </div>
+                  )}
+                  {file?.creditor_files && (
+                    <div className="flex">
+                      <span className="text-gray-600 w-40">Alacaklı Dosyası:</span>
+                      <span className="font-medium">{file.creditor_files}</span>
+                    </div>
+                  )}
+                  {file?.sgk_status && (
+                    <div className="flex">
+                      <span className="text-gray-600 w-40">SGK Durumu:</span>
+                      <span className="font-medium">{file.sgk_status}</span>
+                    </div>
+                  )}
+                  {file?.bank_letters && (
+                    <div className="flex">
+                      <span className="text-gray-600 w-40">Banka Yazıları:</span>
+                      <span className="font-medium">{file.bank_letters}</span>
+                    </div>
+                  )}
+                  {file?.takas_bank && (
+                    <div className="flex">
+                      <span className="text-gray-600 w-40">Takas Bank:</span>
+                      <span className="font-medium">{file.takas_bank}</span>
+                    </div>
+                  )}
+                  {file?.postal_check && (
+                    <div className="flex">
+                      <span className="text-gray-600 w-40">Posta Çeki:</span>
+                      <span className="font-medium">{file.postal_check}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            )}
 
             {file?.notes && (
               <div className="border-t pt-6 mt-6">
