@@ -192,19 +192,35 @@ class DashboardStats(BaseModel):
     senet_debt: float
     senet_paid: float
     senet_remaining: float
+    senet_all_files: List[dict]
     senet_inhouse_count: int
+    senet_inhouse_debt: float
+    senet_inhouse_paid: float
+    senet_inhouse_remaining: float
     senet_inhouse_files: List[dict]
     senet_roadshow_count: int
+    senet_roadshow_debt: float
+    senet_roadshow_paid: float
+    senet_roadshow_remaining: float
     senet_roadshow_files: List[dict]
+    senet_roadshow_by_city: List[dict]
     # Yıldat İcraları stats
     yildat_total: int
     yildat_debt: float
     yildat_paid: float
     yildat_remaining: float
+    yildat_all_files: List[dict]
     yildat_tamdaire_count: int
+    yildat_tamdaire_debt: float
+    yildat_tamdaire_paid: float
+    yildat_tamdaire_remaining: float
     yildat_tamdaire_files: List[dict]
     yildat_devremulk_count: int
+    yildat_devremulk_debt: float
+    yildat_devremulk_paid: float
+    yildat_devremulk_remaining: float
     yildat_devremulk_files: List[dict]
+    yildat_devremulk_by_city: List[dict]
     cities: List[dict]
 
 # Helper Functions
