@@ -166,6 +166,18 @@ const AddFile = () => {
             <h2 className="text-xl font-semibold mb-4">Temel Bilgiler</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
+                <Label htmlFor="category">Kategori *</Label>
+                <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
+                  <SelectTrigger data-testid="category-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Bölge İcraları">Bölge İcraları</SelectItem>
+                    <SelectItem value="Inhouse">Inhouse</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
                 <Label htmlFor="file_number">Dosya Numarası *</Label>
                 <Input
                   id="file_number"
@@ -174,6 +186,19 @@ const AddFile = () => {
                   onChange={(e) => setFormData({ ...formData, file_number: e.target.value })}
                   required
                 />
+              </div>
+              <div>
+                <Label htmlFor="file_status">Dosya Durumu</Label>
+                <Select value={formData.file_status} onValueChange={(value) => setFormData({ ...formData, file_status: value })}>
+                  <SelectTrigger data-testid="file-status-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Aktif">Aktif</SelectItem>
+                    <SelectItem value="Kapalı">Kapalı</SelectItem>
+                    <SelectItem value="Askıda">Askıda</SelectItem>
+                  </SelectContent>
+                </Select>
               </div>
               <div>
                 <Label htmlFor="execution_office">İcra Dairesi</Label>
@@ -191,6 +216,16 @@ const AddFile = () => {
                   value={formData.city}
                   onChange={(e) => setFormData({ ...formData, city: e.target.value })}
                   placeholder="Örn: ANKARA"
+                />
+              </div>
+              <div>
+                <Label htmlFor="seizure_order">Hacizde Kaçıncı Sıradayız</Label>
+                <Input
+                  id="seizure_order"
+                  type="number"
+                  value={formData.seizure_order}
+                  onChange={(e) => setFormData({ ...formData, seizure_order: e.target.value })}
+                  placeholder="Örn: 1, 2, 3..."
                 />
               </div>
               <div>
@@ -241,17 +276,26 @@ const AddFile = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="file_status">Dosya Durumu</Label>
-                <Select value={formData.file_status} onValueChange={(value) => setFormData({ ...formData, file_status: value })}>
-                  <SelectTrigger data-testid="file-status-select">
-                    <SelectValue />
-                  </SelectTrigger>
-                  <SelectContent>
-                    <SelectItem value="Aktif">Aktif</SelectItem>
-                    <SelectItem value="Kapalı">Kapalı</SelectItem>
-                    <SelectItem value="Askıda">Askıda</SelectItem>
-                  </SelectContent>
-                </Select>
+                <Label htmlFor="total_file_amount">İcra Dosyası Toplam Rakamı</Label>
+                <Input
+                  id="total_file_amount"
+                  type="number"
+                  step="0.01"
+                  value={formData.total_file_amount}
+                  onChange={(e) => setFormData({ ...formData, total_file_amount: e.target.value })}
+                  placeholder="₺"
+                />
+              </div>
+              <div>
+                <Label htmlFor="company_receivable">Firmaya Kalacak Rakam</Label>
+                <Input
+                  id="company_receivable"
+                  type="number"
+                  step="0.01"
+                  value={formData.company_receivable}
+                  onChange={(e) => setFormData({ ...formData, company_receivable: e.target.value })}
+                  placeholder="₺"
+                />
               </div>
               <div>
                 <Label htmlFor="our_receivable">Bizim Alacağımız</Label>
@@ -343,13 +387,23 @@ const AddFile = () => {
               </div>
             </div>
             <div className="mt-4">
-              <Label htmlFor="notes">Notlar</Label>
+              <Label htmlFor="detailed_notes">Detaylı Notlar (Ödeme sözleri, tarihler, kontroller)</Label>
+              <Textarea
+                id="detailed_notes"
+                value={formData.detailed_notes}
+                onChange={(e) => setFormData({ ...formData, detailed_notes: e.target.value })}
+                rows={4}
+                placeholder="Ödeme sözü tarihi: 15/01/2025, Tutar: 50.000 TL..."
+              />
+            </div>
+            <div className="mt-4">
+              <Label htmlFor="notes">Genel Notlar</Label>
               <Textarea
                 id="notes"
                 data-testid="notes-input"
                 value={formData.notes}
                 onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
-                rows={3}
+                rows={2}
               />
             </div>
           </Card>
