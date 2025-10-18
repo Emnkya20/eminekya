@@ -167,9 +167,21 @@ const AddFile = () => {
             <h2 className="text-xl font-semibold mb-4">Temel Bilgiler</h2>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               <div>
-                <Label htmlFor="category">Kategori *</Label>
-                <Select value={formData.category} onValueChange={(value) => setFormData({ ...formData, category: value })}>
-                  <SelectTrigger data-testid="category-select">
+                <Label htmlFor="main_category">Ana Kategori *</Label>
+                <Select value={formData.main_category} onValueChange={(value) => setFormData({ ...formData, main_category: value })}>
+                  <SelectTrigger data-testid="main-category-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="İcralık Senetler">İcralık Senetler</SelectItem>
+                    <SelectItem value="İcralık Yıldatlar">İcralık Yıldatlar</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="sub_category">Alt Kategori *</Label>
+                <Select value={formData.sub_category} onValueChange={(value) => setFormData({ ...formData, sub_category: value })}>
+                  <SelectTrigger data-testid="sub-category-select">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
