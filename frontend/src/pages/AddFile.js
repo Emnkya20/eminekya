@@ -129,8 +129,12 @@ const AddFile = () => {
     try {
       const data = {
         ...formData,
+        seizure_order: formData.seizure_order ? parseInt(formData.seizure_order) : null,
+        total_file_amount: formData.total_file_amount ? parseFloat(formData.total_file_amount) : null,
+        company_receivable: formData.company_receivable ? parseFloat(formData.company_receivable) : null,
+        our_receivable: formData.our_receivable ? parseFloat(formData.our_receivable) : null,
         total_debt: parseFloat(formData.total_debt),
-        paid_amount: parseFloat(formData.paid_amount)
+        paid_amount: parseFloat(formData.paid_amount || 0)
       };
 
       await axios.post(`${API}/files`, data, {
@@ -140,7 +144,13 @@ const AddFile = () => {
       toast.success('Dosya başarıyla eklendi');
       navigate('/files');
     } catch (error) {
-      toast.error(error.response?.data?.detail || 'Dosya eklenirken hata oluştu');
+      const errorMessage = error.response?.data?.detail 
+        ? (typeof error.response.data.detail === 'string' 
+          ? error.response.data.detail 
+          : JSON.stringify(error.response.data.detail))
+        : 'Dosya eklenirken hata oluştu';
+      toast.error(errorMessage);
+      console.error('Form error:', error.response?.data);
     } finally {
       setLoading(false);
     }
