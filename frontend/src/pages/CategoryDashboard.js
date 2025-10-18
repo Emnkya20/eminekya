@@ -162,9 +162,9 @@ const CategoryDashboard = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8">
-          <Card className={`p-6 ${isSenet ? 'bg-gradient-to-br from-blue-50 to-blue-100' : 'bg-gradient-to-br from-purple-50 to-purple-100'}`}>
-            <p className="text-sm font-medium mb-1">{isSenet ? 'text-blue-700' : 'text-purple-700'}>Toplam Dosya</p>
-            <p className="text-3xl font-bold">{categoryData.total}</p>
+          <Card className={`p-6 ${isSenet ? 'bg-gradient-to-br from-blue-50 to-blue-100 border-blue-200' : 'bg-gradient-to-br from-purple-50 to-purple-100 border-purple-200'}`}>
+            <p className={`text-sm mb-1 ${isSenet ? 'text-blue-700' : 'text-purple-700'}`}>Toplam Dosya</p>
+            <p className={`text-3xl font-bold ${isSenet ? 'text-blue-900' : 'text-purple-900'}`}>{categoryData.total}</p>
           </Card>
           <Card className="p-6 bg-gradient-to-br from-red-50 to-red-100">
             <p className="text-sm text-red-700 mb-1">Toplam Borç</p>
