@@ -717,8 +717,8 @@ async def bulk_upload(
                     remaining_debt = total_debt - paid_amount
                     
                     exec_file = ExecutionFile(
-                        main_category="Senet İcraları",
-                        sub_category="Inhouse",
+                        main_category=main_category,
+                        sub_category=sub_category,
                         file_number=file_number,
                         debtor_name=debtor_name,
                         debtor_surname=debtor_surname,
