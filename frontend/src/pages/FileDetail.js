@@ -124,13 +124,27 @@ const FileDetail = () => {
 
             <div className="border-t pt-6">
               <h3 className="text-lg font-semibold mb-4">Finansal Bilgiler</h3>
-              <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                {file?.total_file_amount > 0 && (
+                  <div className="bg-purple-50 p-4 rounded-lg">
+                    <p className="text-sm text-purple-700">İcra Dosyası Toplam</p>
+                    <p className="text-lg font-bold text-purple-600">{formatCurrency(file?.total_file_amount)}</p>
+                  </div>
+                )}
+                {file?.company_receivable > 0 && (
+                  <div className="bg-indigo-50 p-4 rounded-lg">
+                    <p className="text-sm text-indigo-700">Firmaya Kalacak</p>
+                    <p className="text-lg font-bold text-indigo-600">{formatCurrency(file?.company_receivable)}</p>
+                  </div>
+                )}
                 {file?.our_receivable > 0 && (
                   <div className="bg-blue-50 p-4 rounded-lg">
                     <p className="text-sm text-blue-700">Bizim Alacağımız</p>
                     <p className="text-lg font-bold text-blue-600">{formatCurrency(file?.our_receivable)}</p>
                   </div>
                 )}
+              </div>
+              <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="bg-red-50 p-4 rounded-lg">
                   <p className="text-sm text-red-700">Toplam Borç</p>
                   <p className="text-xl font-bold text-red-600" data-testid="total-debt">{formatCurrency(file?.total_debt)}</p>
@@ -145,6 +159,15 @@ const FileDetail = () => {
                 </div>
               </div>
             </div>
+
+            {file?.detailed_notes && (
+              <div className="border-t pt-6 mt-6">
+                <h3 className="text-lg font-semibold mb-2">Detaylı Notlar (Ödeme Sözleri, Tarihler, Kontroller)</h3>
+                <div className="bg-yellow-50 p-4 rounded-lg">
+                  <p className="text-gray-800 whitespace-pre-wrap" data-testid="detailed-notes">{file.detailed_notes}</p>
+                </div>
+              </div>
+            )}
 
             {(file?.payment_plan || file?.creditor_files || file?.sgk_status || file?.bank_letters || file?.takas_bank || file?.postal_check) && (
               <div className="border-t pt-6 mt-6">
