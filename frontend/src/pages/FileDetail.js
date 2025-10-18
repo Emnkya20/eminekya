@@ -1,0 +1,198 @@
+import { useState, useEffect } from 'react';
+import { useParams, useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+import { API, getAuthHeaders } from '../App';
+import Layout from '../components/Layout';
+import { Button } from '../components/ui/button';
+import { Card } from '../components/ui/card';
+import { toast } from 'sonner';
+import { ArrowLeft, Edit, Building, Car, CreditCard } from 'lucide-react';
+
+const FileDetail = () => {
+  const { id } = useParams();
+  const navigate = useNavigate();
+  const [file, setFile] = useState(null);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchFile();
+  }, [id]);
+
+  const fetchFile = async () => {
+    try {
+      const response = await axios.get(`${API}/files/${id}`, {
+        headers: getAuthHeaders()
+      });
+      setFile(response.data);
+    } catch (error) {
+      toast.error('Dosya yüklenirken hata oluştu');
+      navigate('/files');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const formatCurrency = (amount) => {
+    return new Intl.NumberFormat('tr-TR', {
+      style: 'currency',
+      currency: 'TRY'
+    }).format(amount);
+  };
+
+  if (loading) {
+    return (
+      <Layout>
+        <div className="flex items-center justify-center h-64">
+          <div className="text-lg text-gray-600">Yükleniyor...</div>
+        </div>
+      </Layout>
+    );
+  }
+
+  return (
+    <Layout>
+      <div className="p-8" data-testid="file-detail-page">
+        <div className="flex items-center gap-4 mb-8">
+          <Link to="/files">
+            <Button variant="ghost" data-testid="back-button">
+              <ArrowLeft className="mr-2" size={20} />
+              Geri
+            </Button>
+          </Link>
+          <div className="flex-1">
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">Dosya Detayı</h1>
+            <p className="text-gray-600">Dosya No: {file?.file_number}</p>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <Card className="p-6 lg:col-span-2">
+            <div className="flex justify-between items-start mb-6">
+              <h2 className="text-2xl font-semibold">Genel Bilgiler</h2>
+              <span className={`badge ${file?.file_status === 'Aktif' ? 'badge-active' : file?.file_status === 'Kapalı' ? 'badge-closed' : 'badge-suspended'}`}>
+                {file?.file_status}
+              </span>
+            </div>
+
+            <div className="grid grid-cols-2 gap-4 mb-6">
+              <div>
+                <p className="text-sm text-gray-600">Borçlu Adı</p>
+                <p className="font-medium text-lg" data-testid="debtor-name">{file?.debtor_name} {file?.debtor_surname}</p>
+              </div>
+              {file?.debtor_tc_no && (
+                <div>
+                  <p className="text-sm text-gray-600">TC Kimlik No</p>
+                  <p className="font-medium" data-testid="tc-no">{file?.debtor_tc_no}</p>
+                </div>
+              )}
+            </div>
+
+            <div className="border-t pt-6">
+              <h3 className="text-lg font-semibold mb-4">Finansal Bilgiler</h3>
+              <div className="grid grid-cols-3 gap-4">
+                <div className="bg-red-50 p-4 rounded-lg">
+                  <p className="text-sm text-red-700">Toplam Borç</p>
+                  <p className="text-xl font-bold text-red-600" data-testid="total-debt">{formatCurrency(file?.total_debt)}</p>
+                </div>
+                <div className="bg-green-50 p-4 rounded-lg">
+                  <p className="text-sm text-green-700">Ödenen</p>
+                  <p className="text-xl font-bold text-green-600" data-testid="paid-amount">{formatCurrency(file?.paid_amount)}</p>
+                </div>
+                <div className="bg-orange-50 p-4 rounded-lg">
+                  <p className="text-sm text-orange-700">Kalan</p>
+                  <p className="text-xl font-bold text-orange-600" data-testid="remaining-debt">{formatCurrency(file?.remaining_debt)}</p>
+                </div>
+              </div>
+            </div>
+
+            {file?.notes && (
+              <div className="border-t pt-6 mt-6">
+                <h3 className="text-lg font-semibold mb-2">Notlar</h3>
+                <p className="text-gray-700" data-testid="notes">{file.notes}</p>
+              </div>
+            )}
+          </Card>
+
+          <div className="space-y-6">
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-lg bg-blue-100 flex items-center justify-center">
+                  <CreditCard className="text-blue-600" size={20} />
+                </div>
+                <h3 className="text-lg font-semibold">Banka Hesapları</h3>
+              </div>
+              {file?.bank_accounts?.length > 0 ? (
+                <div className="space-y-3">
+                  {file.bank_accounts.map((account, idx) => (
+                    <div key={idx} className="p-3 bg-gray-50 rounded-lg" data-testid={`bank-account-${idx}`}>
+                      <p className="font-medium">{account.bank_name}</p>
+                      <p className="text-sm text-gray-600">{account.account_number}</p>
+                      {account.has_balance && (
+                        <p className="text-sm text-green-600 mt-1">Bakiye: {formatCurrency(account.balance_amount || 0)}</p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-sm">Kayıtlı banka hesabı yok</p>
+              )}
+            </Card>
+
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-lg bg-purple-100 flex items-center justify-center">
+                  <Building className="text-purple-600" size={20} />
+                </div>
+                <h3 className="text-lg font-semibold">Taşınmazlar</h3>
+              </div>
+              {file?.properties?.length > 0 ? (
+                <div className="space-y-3">
+                  {file.properties.map((property, idx) => (
+                    <div key={idx} className="p-3 bg-gray-50 rounded-lg" data-testid={`property-${idx}`}>
+                      <p className="font-medium">{property.property_type}</p>
+                      <p className="text-sm text-gray-600">{property.location}</p>
+                      {property.has_seizure && (
+                        <span className="inline-block text-xs bg-red-100 text-red-700 px-2 py-1 rounded mt-1">Hacizli</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-sm">Kayıtlı taşınmaz yok</p>
+              )}
+            </Card>
+
+            <Card className="p-6">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-lg bg-indigo-100 flex items-center justify-center">
+                  <Car className="text-indigo-600" size={20} />
+                </div>
+                <h3 className="text-lg font-semibold">Araçlar</h3>
+              </div>
+              {file?.vehicles?.length > 0 ? (
+                <div className="space-y-3">
+                  {file.vehicles.map((vehicle, idx) => (
+                    <div key={idx} className="p-3 bg-gray-50 rounded-lg" data-testid={`vehicle-${idx}`}>
+                      <p className="font-medium">{vehicle.vehicle_type}</p>
+                      <p className="text-sm text-gray-600">{vehicle.brand} {vehicle.model}</p>
+                      {vehicle.plate_number && (
+                        <p className="text-sm text-gray-600">Plaka: {vehicle.plate_number}</p>
+                      )}
+                      {vehicle.has_seizure && (
+                        <span className="inline-block text-xs bg-red-100 text-red-700 px-2 py-1 rounded mt-1">Hacizli</span>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-sm">Kayıtlı araç yok</p>
+              )}
+            </Card>
+          </div>
+        </div>
+      </div>
+    </Layout>
+  );
+};
+
+export default FileDetail;

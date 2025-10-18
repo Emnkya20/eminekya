@@ -1,0 +1,444 @@
+import { useState } from 'react';
+import { useNavigate, Link } from 'react-router-dom';
+import axios from 'axios';
+import { API, getAuthHeaders } from '../App';
+import Layout from '../components/Layout';
+import { Button } from '../components/ui/button';
+import { Input } from '../components/ui/input';
+import { Label } from '../components/ui/label';
+import { Card } from '../components/ui/card';
+import { Textarea } from '../components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
+import { toast } from 'sonner';
+import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
+
+const AddFile = () => {
+  const navigate = useNavigate();
+  const [loading, setLoading] = useState(false);
+  const [formData, setFormData] = useState({
+    file_number: '',
+    debtor_name: '',
+    debtor_surname: '',
+    debtor_tc_no: '',
+    total_debt: '',
+    paid_amount: '0',
+    file_status: 'Aktif',
+    notes: '',
+    bank_accounts: [],
+    properties: [],
+    vehicles: []
+  });
+
+  const addBankAccount = () => {
+    setFormData({
+      ...formData,
+      bank_accounts: [...formData.bank_accounts, {
+        bank_name: '',
+        account_number: '',
+        iban: '',
+        has_balance: false,
+        balance_amount: 0,
+        notes: ''
+      }]
+    });
+  };
+
+  const removeBankAccount = (index) => {
+    const newAccounts = formData.bank_accounts.filter((_, i) => i !== index);
+    setFormData({ ...formData, bank_accounts: newAccounts });
+  };
+
+  const updateBankAccount = (index, field, value) => {
+    const newAccounts = [...formData.bank_accounts];
+    newAccounts[index] = { ...newAccounts[index], [field]: value };
+    setFormData({ ...formData, bank_accounts: newAccounts });
+  };
+
+  const addProperty = () => {
+    setFormData({
+      ...formData,
+      properties: [...formData.properties, {
+        property_type: '',
+        location: '',
+        title_deed_number: '',
+        has_seizure: false,
+        value: 0,
+        notes: ''
+      }]
+    });
+  };
+
+  const removeProperty = (index) => {
+    const newProperties = formData.properties.filter((_, i) => i !== index);
+    setFormData({ ...formData, properties: newProperties });
+  };
+
+  const updateProperty = (index, field, value) => {
+    const newProperties = [...formData.properties];
+    newProperties[index] = { ...newProperties[index], [field]: value };
+    setFormData({ ...formData, properties: newProperties });
+  };
+
+  const addVehicle = () => {
+    setFormData({
+      ...formData,
+      vehicles: [...formData.vehicles, {
+        vehicle_type: '',
+        brand: '',
+        model: '',
+        plate_number: '',
+        year: null,
+        has_seizure: false,
+        value: 0
+      }]
+    });
+  };
+
+  const removeVehicle = (index) => {
+    const newVehicles = formData.vehicles.filter((_, i) => i !== index);
+    setFormData({ ...formData, vehicles: newVehicles });
+  };
+
+  const updateVehicle = (index, field, value) => {
+    const newVehicles = [...formData.vehicles];
+    newVehicles[index] = { ...newVehicles[index], [field]: value };
+    setFormData({ ...formData, vehicles: newVehicles });
+  };
+
+  const handleSubmit = async (e) => {
+    e.preventDefault();
+    setLoading(true);
+
+    try {
+      const data = {
+        ...formData,
+        total_debt: parseFloat(formData.total_debt),
+        paid_amount: parseFloat(formData.paid_amount)
+      };
+
+      await axios.post(`${API}/files`, data, {
+        headers: getAuthHeaders()
+      });
+
+      toast.success('Dosya başarıyla eklendi');
+      navigate('/files');
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Dosya eklenirken hata oluştu');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="p-8" data-testid="add-file-page">
+        <div className="flex items-center gap-4 mb-8">
+          <Link to="/files">
+            <Button variant="ghost" data-testid="back-button">
+              <ArrowLeft className="mr-2" size={20} />
+              Geri
+            </Button>
+          </Link>
+          <div>
+            <h1 className="text-4xl font-bold text-gray-900 mb-2">Yeni Dosya Ekle</h1>
+            <p className="text-gray-600">İcra dosyası bilgilerini girin</p>
+          </div>
+        </div>
+
+        <form onSubmit={handleSubmit} className="space-y-6">
+          <Card className="p-6">
+            <h2 className="text-xl font-semibold mb-4">Temel Bilgiler</h2>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div>
+                <Label htmlFor="file_number">Dosya Numarası *</Label>
+                <Input
+                  id="file_number"
+                  data-testid="file-number-input"
+                  value={formData.file_number}
+                  onChange={(e) => setFormData({ ...formData, file_number: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="file_status">Dosya Durumu</Label>
+                <Select value={formData.file_status} onValueChange={(value) => setFormData({ ...formData, file_status: value })}>
+                  <SelectTrigger data-testid="file-status-select">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Aktif">Aktif</SelectItem>
+                    <SelectItem value="Kapalı">Kapalı</SelectItem>
+                    <SelectItem value="Askıda">Askıda</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div>
+                <Label htmlFor="debtor_name">Borçlu Adı *</Label>
+                <Input
+                  id="debtor_name"
+                  data-testid="debtor-name-input"
+                  value={formData.debtor_name}
+                  onChange={(e) => setFormData({ ...formData, debtor_name: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="debtor_surname">Borçlu Soyadı *</Label>
+                <Input
+                  id="debtor_surname"
+                  data-testid="debtor-surname-input"
+                  value={formData.debtor_surname}
+                  onChange={(e) => setFormData({ ...formData, debtor_surname: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="debtor_tc_no">TC Kimlik No</Label>
+                <Input
+                  id="debtor_tc_no"
+                  data-testid="tc-no-input"
+                  value={formData.debtor_tc_no}
+                  onChange={(e) => setFormData({ ...formData, debtor_tc_no: e.target.value })}
+                />
+              </div>
+              <div>
+                <Label htmlFor="total_debt">Toplam Borç *</Label>
+                <Input
+                  id="total_debt"
+                  data-testid="total-debt-input"
+                  type="number"
+                  step="0.01"
+                  value={formData.total_debt}
+                  onChange={(e) => setFormData({ ...formData, total_debt: e.target.value })}
+                  required
+                />
+              </div>
+              <div>
+                <Label htmlFor="paid_amount">Ödenen Tutar</Label>
+                <Input
+                  id="paid_amount"
+                  data-testid="paid-amount-input"
+                  type="number"
+                  step="0.01"
+                  value={formData.paid_amount}
+                  onChange={(e) => setFormData({ ...formData, paid_amount: e.target.value })}
+                />
+              </div>
+            </div>
+            <div className="mt-4">
+              <Label htmlFor="notes">Notlar</Label>
+              <Textarea
+                id="notes"
+                data-testid="notes-input"
+                value={formData.notes}
+                onChange={(e) => setFormData({ ...formData, notes: e.target.value })}
+                rows={3}
+              />
+            </div>
+          </Card>
+
+          <Card className="p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold">Banka Hesapları</h2>
+              <Button type="button" variant="outline" onClick={addBankAccount} data-testid="add-bank-account">
+                <Plus className="mr-2" size={16} />
+                Hesap Ekle
+              </Button>
+            </div>
+            {formData.bank_accounts.map((account, index) => (
+              <div key={index} className="border rounded-lg p-4 mb-4" data-testid={`bank-account-${index}`}>
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="font-medium">Hesap {index + 1}</h3>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeBankAccount(index)}
+                    data-testid={`remove-bank-account-${index}`}
+                  >
+                    <Trash2 size={16} className="text-red-500" />
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Input
+                    placeholder="Banka Adı"
+                    value={account.bank_name}
+                    onChange={(e) => updateBankAccount(index, 'bank_name', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Hesap Numarası"
+                    value={account.account_number}
+                    onChange={(e) => updateBankAccount(index, 'account_number', e.target.value)}
+                  />
+                  <Input
+                    placeholder="IBAN"
+                    value={account.iban}
+                    onChange={(e) => updateBankAccount(index, 'iban', e.target.value)}
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={account.has_balance}
+                      onChange={(e) => updateBankAccount(index, 'has_balance', e.target.checked)}
+                      className="w-4 h-4"
+                    />
+                    <label className="text-sm">Bakiye var</label>
+                  </div>
+                  {account.has_balance && (
+                    <Input
+                      placeholder="Bakiye Tutarı"
+                      type="number"
+                      step="0.01"
+                      value={account.balance_amount}
+                      onChange={(e) => updateBankAccount(index, 'balance_amount', parseFloat(e.target.value))}
+                    />
+                  )}
+                </div>
+              </div>
+            ))}
+          </Card>
+
+          <Card className="p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold">Taşınmazlar</h2>
+              <Button type="button" variant="outline" onClick={addProperty} data-testid="add-property">
+                <Plus className="mr-2" size={16} />
+                Taşınmaz Ekle
+              </Button>
+            </div>
+            {formData.properties.map((property, index) => (
+              <div key={index} className="border rounded-lg p-4 mb-4" data-testid={`property-${index}`}>
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="font-medium">Taşınmaz {index + 1}</h3>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeProperty(index)}
+                    data-testid={`remove-property-${index}`}
+                  >
+                    <Trash2 size={16} className="text-red-500" />
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Input
+                    placeholder="Taşınmaz Türü (Arsa, Daire, vb.)"
+                    value={property.property_type}
+                    onChange={(e) => updateProperty(index, 'property_type', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Konum"
+                    value={property.location}
+                    onChange={(e) => updateProperty(index, 'location', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Tapu No"
+                    value={property.title_deed_number}
+                    onChange={(e) => updateProperty(index, 'title_deed_number', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Değer"
+                    type="number"
+                    step="0.01"
+                    value={property.value}
+                    onChange={(e) => updateProperty(index, 'value', parseFloat(e.target.value))}
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={property.has_seizure}
+                      onChange={(e) => updateProperty(index, 'has_seizure', e.target.checked)}
+                      className="w-4 h-4"
+                    />
+                    <label className="text-sm">Haciz var</label>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </Card>
+
+          <Card className="p-6">
+            <div className="flex justify-between items-center mb-4">
+              <h2 className="text-xl font-semibold">Araçlar</h2>
+              <Button type="button" variant="outline" onClick={addVehicle} data-testid="add-vehicle">
+                <Plus className="mr-2" size={16} />
+                Araç Ekle
+              </Button>
+            </div>
+            {formData.vehicles.map((vehicle, index) => (
+              <div key={index} className="border rounded-lg p-4 mb-4" data-testid={`vehicle-${index}`}>
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="font-medium">Araç {index + 1}</h3>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() => removeVehicle(index)}
+                    data-testid={`remove-vehicle-${index}`}
+                  >
+                    <Trash2 size={16} className="text-red-500" />
+                  </Button>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+                  <Input
+                    placeholder="Araç Türü (Otomobil, Kamyonet, vb.)"
+                    value={vehicle.vehicle_type}
+                    onChange={(e) => updateVehicle(index, 'vehicle_type', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Marka"
+                    value={vehicle.brand}
+                    onChange={(e) => updateVehicle(index, 'brand', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Model"
+                    value={vehicle.model}
+                    onChange={(e) => updateVehicle(index, 'model', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Plaka"
+                    value={vehicle.plate_number}
+                    onChange={(e) => updateVehicle(index, 'plate_number', e.target.value)}
+                  />
+                  <Input
+                    placeholder="Yıl"
+                    type="number"
+                    value={vehicle.year || ''}
+                    onChange={(e) => updateVehicle(index, 'year', parseInt(e.target.value))}
+                  />
+                  <Input
+                    placeholder="Değer"
+                    type="number"
+                    step="0.01"
+                    value={vehicle.value}
+                    onChange={(e) => updateVehicle(index, 'value', parseFloat(e.target.value))}
+                  />
+                  <div className="flex items-center gap-2">
+                    <input
+                      type="checkbox"
+                      checked={vehicle.has_seizure}
+                      onChange={(e) => updateVehicle(index, 'has_seizure', e.target.checked)}
+                      className="w-4 h-4"
+                    />
+                    <label className="text-sm">Haciz var</label>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </Card>
+
+          <div className="flex gap-4">
+            <Button type="submit" data-testid="submit-button" disabled={loading}>
+              {loading ? 'Kaydediliyor...' : 'Dosyayı Kaydet'}
+            </Button>
+            <Link to="/files">
+              <Button type="button" variant="outline">İptal</Button>
+            </Link>
+          </div>
+        </form>
+      </div>
+    </Layout>
+  );
+};
+
+export default AddFile;

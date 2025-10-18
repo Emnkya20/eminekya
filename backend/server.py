@@ -1,15 +1,19 @@
-from fastapi import FastAPI, APIRouter
+from fastapi import FastAPI, APIRouter, HTTPException, Depends, UploadFile, File, status
+from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
 from dotenv import load_dotenv
 from starlette.middleware.cors import CORSMiddleware
 from motor.motor_asyncio import AsyncIOMotorClient
 import os
 import logging
 from pathlib import Path
-from pydantic import BaseModel, Field, ConfigDict
-from typing import List
+from pydantic import BaseModel, Field, ConfigDict, EmailStr
+from typing import List, Optional
 import uuid
-from datetime import datetime, timezone
-
+from datetime import datetime, timezone, timedelta
+from passlib.context import CryptContext
+import jwt
+import openpyxl
+from io import BytesIO
 
 ROOT_DIR = Path(__file__).parent
 load_dotenv(ROOT_DIR / '.env')
@@ -19,54 +23,380 @@ mongo_url = os.environ['MONGO_URL']
 client = AsyncIOMotorClient(mongo_url)
 db = client[os.environ['DB_NAME']]
 
-# Create the main app without a prefix
-app = FastAPI()
+# Security
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+security = HTTPBearer()
+SECRET_KEY = os.environ.get('JWT_SECRET_KEY', 'your-secret-key-change-in-production')
+ALGORITHM = "HS256"
+ACCESS_TOKEN_EXPIRE_MINUTES = 1440  # 24 hours
 
-# Create a router with the /api prefix
+app = FastAPI()
 api_router = APIRouter(prefix="/api")
 
-
-# Define Models
-class StatusCheck(BaseModel):
-    model_config = ConfigDict(extra="ignore")  # Ignore MongoDB's _id field
-    
+# Models
+class User(BaseModel):
+    model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    client_name: str
-    timestamp: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    username: str
+    password_hash: str
+    full_name: str
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
 
-class StatusCheckCreate(BaseModel):
-    client_name: str
+class UserRegister(BaseModel):
+    username: str
+    password: str
+    full_name: str
 
-# Add your routes to the router instead of directly to app
-@api_router.get("/")
-async def root():
-    return {"message": "Hello World"}
+class UserLogin(BaseModel):
+    username: str
+    password: str
 
-@api_router.post("/status", response_model=StatusCheck)
-async def create_status_check(input: StatusCheckCreate):
-    status_dict = input.model_dump()
-    status_obj = StatusCheck(**status_dict)
+class Token(BaseModel):
+    access_token: str
+    token_type: str
+    user: dict
+
+class BankAccount(BaseModel):
+    bank_name: str
+    account_number: str
+    iban: Optional[str] = None
+    has_balance: bool = False
+    balance_amount: Optional[float] = None
+    notes: Optional[str] = None
+
+class Property(BaseModel):
+    property_type: str  # Arsa, Daire, İşyeri, vb.
+    location: str
+    title_deed_number: Optional[str] = None  # Tapu No
+    has_seizure: bool = False
+    value: Optional[float] = None
+    notes: Optional[str] = None
+
+class Vehicle(BaseModel):
+    vehicle_type: str  # Otomobil, Kamyonet, vb.
+    brand: Optional[str] = None
+    model: Optional[str] = None
+    plate_number: Optional[str] = None
+    year: Optional[int] = None
+    has_seizure: bool = False
+    value: Optional[float] = None
+
+class ExecutionFile(BaseModel):
+    model_config = ConfigDict(extra="ignore")
+    id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    file_number: str
+    debtor_name: str
+    debtor_surname: str
+    debtor_tc_no: Optional[str] = None
+    total_debt: float
+    paid_amount: float = 0.0
+    remaining_debt: float
+    file_status: str = "Aktif"  # Aktif, Kapalı, Askıda
+    bank_accounts: List[BankAccount] = []
+    properties: List[Property] = []
+    vehicles: List[Vehicle] = []
+    notes: Optional[str] = None
+    created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    created_by: str
+
+class ExecutionFileCreate(BaseModel):
+    file_number: str
+    debtor_name: str
+    debtor_surname: str
+    debtor_tc_no: Optional[str] = None
+    total_debt: float
+    paid_amount: float = 0.0
+    file_status: str = "Aktif"
+    bank_accounts: List[BankAccount] = []
+    properties: List[Property] = []
+    vehicles: List[Vehicle] = []
+    notes: Optional[str] = None
+
+class ExecutionFileUpdate(BaseModel):
+    file_number: Optional[str] = None
+    debtor_name: Optional[str] = None
+    debtor_surname: Optional[str] = None
+    debtor_tc_no: Optional[str] = None
+    total_debt: Optional[float] = None
+    paid_amount: Optional[float] = None
+    file_status: Optional[str] = None
+    bank_accounts: Optional[List[BankAccount]] = None
+    properties: Optional[List[Property]] = None
+    vehicles: Optional[List[Vehicle]] = None
+    notes: Optional[str] = None
+
+class DashboardStats(BaseModel):
+    total_files: int
+    active_files: int
+    closed_files: int
+    total_debt: float
+    total_paid: float
+    total_remaining: float
+    files_with_bank_accounts: int
+    files_with_properties: int
+    files_with_vehicles: int
+
+# Helper Functions
+def hash_password(password: str) -> str:
+    return pwd_context.hash(password)
+
+def verify_password(plain_password: str, hashed_password: str) -> bool:
+    return pwd_context.verify(plain_password, hashed_password)
+
+def create_access_token(data: dict) -> str:
+    to_encode = data.copy()
+    expire = datetime.now(timezone.utc) + timedelta(minutes=ACCESS_TOKEN_EXPIRE_MINUTES)
+    to_encode.update({"exp": expire})
+    encoded_jwt = jwt.encode(to_encode, SECRET_KEY, algorithm=ALGORITHM)
+    return encoded_jwt
+
+async def get_current_user(credentials: HTTPAuthorizationCredentials = Depends(security)):
+    try:
+        token = credentials.credentials
+        payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
+        username: str = payload.get("sub")
+        if username is None:
+            raise HTTPException(status_code=401, detail="Invalid authentication credentials")
+        
+        user = await db.users.find_one({"username": username}, {"_id": 0})
+        if user is None:
+            raise HTTPException(status_code=401, detail="User not found")
+        return user
+    except jwt.ExpiredSignatureError:
+        raise HTTPException(status_code=401, detail="Token has expired")
+    except jwt.JWTError:
+        raise HTTPException(status_code=401, detail="Invalid token")
+
+# Auth Routes
+@api_router.post("/auth/register", response_model=Token)
+async def register(user_data: UserRegister):
+    # Check if user exists
+    existing_user = await db.users.find_one({"username": user_data.username})
+    if existing_user:
+        raise HTTPException(status_code=400, detail="Kullanıcı adı zaten kullanılıyor")
     
-    # Convert to dict and serialize datetime to ISO string for MongoDB
-    doc = status_obj.model_dump()
-    doc['timestamp'] = doc['timestamp'].isoformat()
+    # Create user
+    user = User(
+        username=user_data.username,
+        password_hash=hash_password(user_data.password),
+        full_name=user_data.full_name
+    )
     
-    _ = await db.status_checks.insert_one(doc)
-    return status_obj
+    doc = user.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    await db.users.insert_one(doc)
+    
+    # Create token
+    access_token = create_access_token(data={"sub": user.username})
+    
+    return Token(
+        access_token=access_token,
+        token_type="bearer",
+        user={"username": user.username, "full_name": user.full_name, "id": user.id}
+    )
 
-@api_router.get("/status", response_model=List[StatusCheck])
-async def get_status_checks():
-    # Exclude MongoDB's _id field from the query results
-    status_checks = await db.status_checks.find({}, {"_id": 0}).to_list(1000)
+@api_router.post("/auth/login", response_model=Token)
+async def login(credentials: UserLogin):
+    user = await db.users.find_one({"username": credentials.username}, {"_id": 0})
     
-    # Convert ISO string timestamps back to datetime objects
-    for check in status_checks:
-        if isinstance(check['timestamp'], str):
-            check['timestamp'] = datetime.fromisoformat(check['timestamp'])
+    if not user or not verify_password(credentials.password, user['password_hash']):
+        raise HTTPException(status_code=401, detail="Kullanıcı adı veya şifre hatalı")
     
-    return status_checks
+    access_token = create_access_token(data={"sub": user['username']})
+    
+    return Token(
+        access_token=access_token,
+        token_type="bearer",
+        user={"username": user['username'], "full_name": user['full_name'], "id": user['id']}
+    )
 
-# Include the router in the main app
+@api_router.get("/auth/me")
+async def get_me(current_user: dict = Depends(get_current_user)):
+    return {"username": current_user['username'], "full_name": current_user['full_name'], "id": current_user['id']}
+
+# Execution File Routes
+@api_router.post("/files", response_model=ExecutionFile)
+async def create_file(file_data: ExecutionFileCreate, current_user: dict = Depends(get_current_user)):
+    # Check if file number exists
+    existing = await db.execution_files.find_one({"file_number": file_data.file_number})
+    if existing:
+        raise HTTPException(status_code=400, detail="Bu dosya numarası zaten mevcut")
+    
+    remaining_debt = file_data.total_debt - file_data.paid_amount
+    
+    exec_file = ExecutionFile(
+        **file_data.model_dump(),
+        remaining_debt=remaining_debt,
+        created_by=current_user['username']
+    )
+    
+    doc = exec_file.model_dump()
+    doc['created_at'] = doc['created_at'].isoformat()
+    doc['updated_at'] = doc['updated_at'].isoformat()
+    
+    await db.execution_files.insert_one(doc)
+    return exec_file
+
+@api_router.get("/files", response_model=List[ExecutionFile])
+async def get_files(current_user: dict = Depends(get_current_user)):
+    files = await db.execution_files.find({}, {"_id": 0}).to_list(1000)
+    
+    for file in files:
+        if isinstance(file['created_at'], str):
+            file['created_at'] = datetime.fromisoformat(file['created_at'])
+        if isinstance(file['updated_at'], str):
+            file['updated_at'] = datetime.fromisoformat(file['updated_at'])
+    
+    return files
+
+@api_router.get("/files/{file_id}", response_model=ExecutionFile)
+async def get_file(file_id: str, current_user: dict = Depends(get_current_user)):
+    file = await db.execution_files.find_one({"id": file_id}, {"_id": 0})
+    
+    if not file:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı")
+    
+    if isinstance(file['created_at'], str):
+        file['created_at'] = datetime.fromisoformat(file['created_at'])
+    if isinstance(file['updated_at'], str):
+        file['updated_at'] = datetime.fromisoformat(file['updated_at'])
+    
+    return file
+
+@api_router.put("/files/{file_id}", response_model=ExecutionFile)
+async def update_file(file_id: str, file_data: ExecutionFileUpdate, current_user: dict = Depends(get_current_user)):
+    existing_file = await db.execution_files.find_one({"id": file_id}, {"_id": 0})
+    
+    if not existing_file:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı")
+    
+    update_data = file_data.model_dump(exclude_unset=True)
+    
+    # Recalculate remaining debt if needed
+    if 'total_debt' in update_data or 'paid_amount' in update_data:
+        total_debt = update_data.get('total_debt', existing_file['total_debt'])
+        paid_amount = update_data.get('paid_amount', existing_file['paid_amount'])
+        update_data['remaining_debt'] = total_debt - paid_amount
+    
+    update_data['updated_at'] = datetime.now(timezone.utc).isoformat()
+    
+    await db.execution_files.update_one({"id": file_id}, {"$set": update_data})
+    
+    updated_file = await db.execution_files.find_one({"id": file_id}, {"_id": 0})
+    
+    if isinstance(updated_file['created_at'], str):
+        updated_file['created_at'] = datetime.fromisoformat(updated_file['created_at'])
+    if isinstance(updated_file['updated_at'], str):
+        updated_file['updated_at'] = datetime.fromisoformat(updated_file['updated_at'])
+    
+    return updated_file
+
+@api_router.delete("/files/{file_id}")
+async def delete_file(file_id: str, current_user: dict = Depends(get_current_user)):
+    result = await db.execution_files.delete_one({"id": file_id})
+    
+    if result.deleted_count == 0:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı")
+    
+    return {"message": "Dosya başarıyla silindi"}
+
+@api_router.get("/dashboard/stats", response_model=DashboardStats)
+async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
+    files = await db.execution_files.find({}, {"_id": 0}).to_list(10000)
+    
+    total_files = len(files)
+    active_files = len([f for f in files if f['file_status'] == 'Aktif'])
+    closed_files = len([f for f in files if f['file_status'] == 'Kapalı'])
+    total_debt = sum(f['total_debt'] for f in files)
+    total_paid = sum(f['paid_amount'] for f in files)
+    total_remaining = sum(f['remaining_debt'] for f in files)
+    files_with_bank_accounts = len([f for f in files if f['bank_accounts']])
+    files_with_properties = len([f for f in files if f['properties']])
+    files_with_vehicles = len([f for f in files if f['vehicles']])
+    
+    return DashboardStats(
+        total_files=total_files,
+        active_files=active_files,
+        closed_files=closed_files,
+        total_debt=total_debt,
+        total_paid=total_paid,
+        total_remaining=total_remaining,
+        files_with_bank_accounts=files_with_bank_accounts,
+        files_with_properties=files_with_properties,
+        files_with_vehicles=files_with_vehicles
+    )
+
+@api_router.post("/files/bulk-upload")
+async def bulk_upload(file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
+    if not file.filename.endswith(('.xlsx', '.xls')):
+        raise HTTPException(status_code=400, detail="Sadece Excel dosyaları (.xlsx, .xls) yüklenebilir")
+    
+    try:
+        contents = await file.read()
+        workbook = openpyxl.load_workbook(BytesIO(contents))
+        sheet = workbook.active
+        
+        success_count = 0
+        error_count = 0
+        errors = []
+        
+        # Skip header row
+        for idx, row in enumerate(sheet.iter_rows(min_row=2, values_only=True), start=2):
+            try:
+                if not row[0]:  # Skip empty rows
+                    continue
+                
+                file_number = str(row[0]) if row[0] else ""
+                debtor_name = str(row[1]) if row[1] else ""
+                debtor_surname = str(row[2]) if row[2] else ""
+                total_debt = float(row[3]) if row[3] else 0.0
+                paid_amount = float(row[4]) if row[4] else 0.0
+                
+                if not file_number or not debtor_name or not debtor_surname:
+                    errors.append(f"Satır {idx}: Eksik bilgi")
+                    error_count += 1
+                    continue
+                
+                # Check if file exists
+                existing = await db.execution_files.find_one({"file_number": file_number})
+                if existing:
+                    errors.append(f"Satır {idx}: Dosya numarası {file_number} zaten mevcut")
+                    error_count += 1
+                    continue
+                
+                remaining_debt = total_debt - paid_amount
+                
+                exec_file = ExecutionFile(
+                    file_number=file_number,
+                    debtor_name=debtor_name,
+                    debtor_surname=debtor_surname,
+                    total_debt=total_debt,
+                    paid_amount=paid_amount,
+                    remaining_debt=remaining_debt,
+                    created_by=current_user['username']
+                )
+                
+                doc = exec_file.model_dump()
+                doc['created_at'] = doc['created_at'].isoformat()
+                doc['updated_at'] = doc['updated_at'].isoformat()
+                
+                await db.execution_files.insert_one(doc)
+                success_count += 1
+                
+            except Exception as e:
+                errors.append(f"Satır {idx}: {str(e)}")
+                error_count += 1
+        
+        return {
+            "success_count": success_count,
+            "error_count": error_count,
+            "errors": errors[:10]  # Return first 10 errors
+        }
+        
+    except Exception as e:
+        raise HTTPException(status_code=400, detail=f"Dosya işlenirken hata oluştu: {str(e)}")
+
 app.include_router(api_router)
 
 app.add_middleware(
@@ -77,7 +407,6 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Configure logging
 logging.basicConfig(
     level=logging.INFO,
     format='%(asctime)s - %(name)s - %(levelname)s - %(message)s'
