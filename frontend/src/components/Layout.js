@@ -18,8 +18,8 @@ const Layout = ({ children }) => {
   const isActive = (path) => location.pathname === path;
 
   const navItems = [
-    { path: '/', icon: Home, label: 'Dashboard' },
-    { path: '/categories', icon: Layers, label: 'Kategoriler' },
+    { path: '/', icon: Home, label: 'Ana Sayfa' },
+    { path: '/dashboard', icon: Layers, label: 'Dashboard' },
     { path: '/files', icon: FileText, label: 'Dosyalar' },
     { path: '/bulk-upload', icon: Upload, label: 'Toplu Yükleme' }
   ];
