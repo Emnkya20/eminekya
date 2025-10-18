@@ -131,6 +131,32 @@ const Dashboard = () => {
               </div>
             </div>
           </Card>
+
+          <Card className="stat-card" data-testid="bolge-icralari-stat">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">Bölge İcraları</p>
+                <p className="text-3xl font-bold text-gray-900">{stats?.bolge_icralari_count || 0}</p>
+                <p className="text-sm text-blue-600 mt-2">{formatCurrency(stats?.bolge_icralari_debt || 0)}</p>
+              </div>
+              <div className="icon-wrapper" style={{ background: 'linear-gradient(135deg, #bfdbfe 0%, #93c5fd 100%)' }}>
+                <FileText className="text-blue-600" size={24} />
+              </div>
+            </div>
+          </Card>
+
+          <Card className="stat-card" data-testid="inhouse-stat">
+            <div className="flex items-start justify-between">
+              <div>
+                <p className="text-sm text-gray-600 mb-1">Inhouse</p>
+                <p className="text-3xl font-bold text-gray-900">{stats?.inhouse_count || 0}</p>
+                <p className="text-sm text-teal-600 mt-2">{formatCurrency(stats?.inhouse_debt || 0)}</p>
+              </div>
+              <div className="icon-wrapper" style={{ background: 'linear-gradient(135deg, #99f6e4 0%, #5eead4 100%)' }}>
+                <FileText className="text-teal-600" size={24} />
+              </div>
+            </div>
+          </Card>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
