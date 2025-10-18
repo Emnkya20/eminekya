@@ -146,7 +146,7 @@ const FileDetail = () => {
               </div>
               <div className="grid grid-cols-2 lg:grid-cols-3 gap-4">
                 <div className="bg-red-50 p-4 rounded-lg">
-                  <p className="text-sm text-red-700">Toplam Borç</p>
+                  <p className="text-sm text-red-700">Kalan Borç</p>
                   <p className="text-xl font-bold text-red-600" data-testid="total-debt">{formatCurrency(file?.total_debt)}</p>
                 </div>
                 <div className="bg-green-50 p-4 rounded-lg">

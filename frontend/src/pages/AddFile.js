@@ -341,7 +341,7 @@ const AddFile = () => {
                 />
               </div>
               <div>
-                <Label htmlFor="total_debt">Toplam Borç *</Label>
+                <Label htmlFor="total_debt">Kalan Borç *</Label>
                 <Input
                   id="total_debt"
                   data-testid="total-debt-input"

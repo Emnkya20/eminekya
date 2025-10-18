@@ -70,7 +70,7 @@ const Dashboard = () => {
           <Card className="stat-card" data-testid="total-debt-stat">
             <div className="flex items-start justify-between">
               <div>
-                <p className="text-sm text-gray-600 mb-1">Toplam Borç</p>
+                <p className="text-sm text-gray-600 mb-1">Kalan Borç</p>
                 <p className="text-2xl font-bold text-gray-900">{formatCurrency(stats?.total_debt || 0)}</p>
                 <p className="text-sm text-blue-600 mt-2">Tüm dosyalar</p>
               </div>

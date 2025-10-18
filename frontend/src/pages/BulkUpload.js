@@ -72,7 +72,7 @@ const BulkUpload = () => {
 
   const downloadTemplate = () => {
     // Create a simple CSV template
-    const template = 'Dosya Numarası,Borçlu Adı,Borçlu Soyadı,Toplam Borç,Ödenen Tutar\n2024/001,Ahmet,Yılmaz,50000,10000\n2024/002,Mehmet,Demir,75000,0';
+    const template = 'Dosya Numarası,Borçlu Adı,Borçlu Soyadı,Kalan Borç,Ödenen Tutar\n2024/001,Ahmet,Yılmaz,50000,10000\n2024/002,Mehmet,Demir,75000,0';
     const blob = new Blob([template], { type: 'text/csv' });
     const url = window.URL.createObjectURL(blob);
     const a = document.createElement('a');
@@ -210,7 +210,7 @@ const BulkUpload = () => {
                   <li>Dosya Numarası (zorunlu)</li>
                   <li>Borçlu Adı (zorunlu)</li>
                   <li>Borçlu Soyadı (zorunlu)</li>
-                  <li>Toplam Borç (zorunlu)</li>
+                  <li>Kalan Borç (zorunlu)</li>
                   <li>Ödenen Tutar (opsiyonel)</li>
                 </ul>
                 <p className="text-sm text-gray-600 mt-3 mb-2">CSV için sütunlar (semicolon ; ile ayrılmış):</p>

@@ -128,7 +128,7 @@ const FileList = () => {
               <tr>
                 <th>Dosya No</th>
                 <th>Borçlu</th>
-                <th>Toplam Borç</th>
+                <th>Kalan Borç</th>
                 <th>Ödenen</th>
                 <th>Kalan</th>
                 <th>Durum</th>
