@@ -173,8 +173,8 @@ const AddFile = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="İcralık Senetler">İcralık Senetler</SelectItem>
-                    <SelectItem value="İcralık Yıldatlar">İcralık Yıldatlar</SelectItem>
+                    <SelectItem value="Senet İcraları">Senet İcraları</SelectItem>
+                    <SelectItem value="Yıldat İcraları">Yıldat İcraları</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
@@ -185,8 +185,17 @@ const AddFile = () => {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    <SelectItem value="Bölge İcraları">Bölge İcraları</SelectItem>
-                    <SelectItem value="Inhouse">Inhouse</SelectItem>
+                    {formData.main_category === 'Senet İcraları' ? (
+                      <>
+                        <SelectItem value="Inhouse">Inhouse</SelectItem>
+                        <SelectItem value="Road Show">Road Show</SelectItem>
+                      </>
+                    ) : (
+                      <>
+                        <SelectItem value="Tam Daire">Tam Daire</SelectItem>
+                        <SelectItem value="Devremülk">Devremülk</SelectItem>
+                      </>
+                    )}
                   </SelectContent>
                 </Select>
               </div>
