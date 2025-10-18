@@ -77,7 +77,7 @@ const BulkUpload = () => {
           </Link>
           <div>
             <h1 className="text-4xl font-bold text-gray-900 mb-2">Toplu Dosya Yükleme</h1>
-            <p className="text-gray-600">Excel dosyası ile birden fazla dosya ekleyin</p>
+            <p className="text-gray-600">Excel veya CSV dosyası ile birden fazla dosya ekleyin</p>
           </div>
         </div>
 
