@@ -151,20 +151,28 @@ const BulkUpload = () => {
               </div>
 
               <div>
-                <h3 className="font-medium mb-2">2. Excel Dosyasını Hazırlayın</h3>
-                <p className="text-sm text-gray-600">Şablon dosyasındaki sütunları doldurun:</p>
-                <ul className="text-sm text-gray-600 list-disc list-inside mt-2 space-y-1">
+                <h3 className="font-medium mb-2">2. Dosyanızı Hazırlayın</h3>
+                <p className="text-sm text-gray-600 mb-2">Excel için şablon sütunları:</p>
+                <ul className="text-sm text-gray-600 list-disc list-inside space-y-1">
                   <li>Dosya Numarası (zorunlu)</li>
                   <li>Borçlu Adı (zorunlu)</li>
                   <li>Borçlu Soyadı (zorunlu)</li>
                   <li>Toplam Borç (zorunlu)</li>
-                  <li>Ödenen Tutar (opsiyonel, varsayılan: 0)</li>
+                  <li>Ödenen Tutar (opsiyonel)</li>
+                </ul>
+                <p className="text-sm text-gray-600 mt-3 mb-2">CSV için sütunlar (semicolon ; ile ayrılmış):</p>
+                <ul className="text-sm text-gray-600 list-disc list-inside space-y-1">
+                  <li>BORÇLU, İCRA DAİRESİ, DOSYA NO</li>
+                  <li>TEBLİGAT ÇIKIŞ TARİHİ, BİZİM ALACAĞIMIZ</li>
+                  <li>DOSYA BORCU, KESİNLEŞME TARİHİ, İNFO</li>
+                  <li>ÖDEME PLANI, ARAÇ, SGK, BANKA YAZILARI</li>
+                  <li>TAŞINMAZ DURUMU, BİZE YAPTIĞI ÖDEMELER, İL</li>
                 </ul>
               </div>
 
               <div>
                 <h3 className="font-medium mb-2">3. Dosyayı Yükleyin</h3>
-                <p className="text-sm text-gray-600">Hazırladığınız Excel dosyasını yukarıdaki alandan seçip yükleyin</p>
+                <p className="text-sm text-gray-600">Hazırladığınız Excel veya CSV dosyasını yukarıdaki alandan seçip yükleyin</p>
               </div>
             </div>
 
