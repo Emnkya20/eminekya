@@ -519,6 +519,7 @@ async def bulk_upload(file: UploadFile = File(...), current_user: dict = Depends
                         })
                     
                     exec_file = ExecutionFile(
+                        category="Bölge İcraları",
                         file_number=file_number,
                         debtor_name=debtor_name,
                         debtor_surname=debtor_surname,
