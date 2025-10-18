@@ -3,6 +3,7 @@ import "@/App.css";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import axios from "axios";
 import Login from "./pages/Login";
+import CategorySelection from "./pages/CategorySelection";
 import Dashboard from "./pages/Dashboard";
 import CategoryDashboard from "./pages/CategoryDashboard";
 import FileList from "./pages/FileList";
