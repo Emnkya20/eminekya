@@ -53,6 +53,7 @@ const CategoryDashboard = () => {
   const allFiles = isSenet ? stats?.senet_all_files || [] : stats?.yildat_all_files || [];
   const sub1Files = isSenet ? stats?.senet_inhouse_files || [] : stats?.yildat_tamdaire_files || [];
   const sub2Files = isSenet ? stats?.senet_roadshow_files || [] : stats?.yildat_devremulk_files || [];
+  const sub2ByCity = isSenet ? stats?.senet_roadshow_by_city || [] : stats?.yildat_devremulk_by_city || [];
   const sub1Name = isSenet ? 'Inhouse' : 'Tam Daire';
   const sub2Name = isSenet ? 'Road Show' : 'Devremülk';
 
