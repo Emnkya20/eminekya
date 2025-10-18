@@ -183,30 +183,46 @@ const CategoryDashboard = () => {
             </Accordion>
           </Card>
 
-          {/* SUB CATEGORY 2 */}
+          {/* SUB CATEGORY 2 - IL BAZLI */}
           <Card className="p-6">
-            <Accordion type="single" collapsible>
-              <AccordionItem value="sub2">
-                <AccordionTrigger>
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
-                      <FileText className="text-white" size={20} />
-                    </div>
-                    <div>
-                      <p className="font-bold text-lg">{sub2Name}</p>
-                      <p className="text-sm text-gray-600">{sub2Files.length} dosya</p>
-                    </div>
-                  </div>
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="mt-4 max-h-[600px] overflow-y-auto">
-                    {sub2Files.length > 0 ? sub2Files.map((file, idx) => renderFile(file, idx)) : (
-                      <p className="text-center text-gray-500 py-8">Henüz dosya yok</p>
-                    )}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            </Accordion>
+            <div className="mb-4">
+              <div className="flex items-center gap-3">
+                <div className="w-10 h-10 rounded-lg bg-gradient-to-br from-purple-500 to-purple-600 flex items-center justify-center">
+                  <FileText className="text-white" size={20} />
+                </div>
+                <div>
+                  <p className="font-bold text-lg">{sub2Name}</p>
+                  <p className="text-sm text-gray-600">{sub2Files.length} dosya - {sub2ByCity.length} il</p>
+                </div>
+              </div>
+            </div>
+            
+            {sub2ByCity.length > 0 ? (
+              <Accordion type="single" collapsible className="space-y-2">
+                {sub2ByCity.map((cityData, cityIdx) => (
+                  <AccordionItem key={cityIdx} value={`city-${cityIdx}`} className="border rounded-lg">
+                    <AccordionTrigger className="px-4">
+                      <div className="flex items-center gap-3">
+                        <div className="w-8 h-8 rounded bg-purple-100 flex items-center justify-center">
+                          <span className="text-purple-700 font-semibold text-sm">{cityData.count}</span>
+                        </div>
+                        <div className="text-left">
+                          <p className="font-semibold">{cityData.city}</p>
+                          <p className="text-xs text-gray-600">{cityData.count} dosya</p>
+                        </div>
+                      </div>
+                    </AccordionTrigger>
+                    <AccordionContent className="px-4">
+                      <div className="mt-2 space-y-2">
+                        {cityData.files.map((file, idx) => renderFile(file, idx))}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                ))}
+              </Accordion>
+            ) : (
+              <p className="text-center text-gray-500 py-8">Henüz dosya yok</p>
+            )}
           </Card>
         </div>
       </div>
