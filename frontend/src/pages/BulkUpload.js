@@ -16,8 +16,8 @@ const BulkUpload = () => {
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
     if (selectedFile) {
-      if (!selectedFile.name.endsWith('.xlsx') && !selectedFile.name.endsWith('.xls')) {
-        toast.error('Sadece Excel dosyaları (.xlsx, .xls) yüklenebilir');
+      if (!selectedFile.name.endsWith('.xlsx') && !selectedFile.name.endsWith('.xls') && !selectedFile.name.endsWith('.csv')) {
+        toast.error('Sadece Excel dosyaları (.xlsx, .xls) veya CSV yüklenebilir');
         return;
       }
       setFile(selectedFile);
