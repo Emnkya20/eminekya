@@ -187,11 +187,25 @@ class DashboardStats(BaseModel):
     files_with_bank_accounts: int
     files_with_properties: int
     files_with_vehicles: int
-    bolge_icralari_count: int
-    inhouse_count: int
-    bolge_icralari_debt: float
-    inhouse_debt: float
-    cities: List[dict]  # [{city: "ANKARA", count: 10}, ...]
+    # İcralık Senetler stats
+    senetler_total: int
+    senetler_debt: float
+    senetler_paid: float
+    senetler_remaining: float
+    senetler_bolge_count: int
+    senetler_bolge_files: List[dict]
+    senetler_inhouse_count: int
+    senetler_inhouse_files: List[dict]
+    # İcralık Yıldatlar stats
+    yildatlar_total: int
+    yildatlar_debt: float
+    yildatlar_paid: float
+    yildatlar_remaining: float
+    yildatlar_bolge_count: int
+    yildatlar_bolge_files: List[dict]
+    yildatlar_inhouse_count: int
+    yildatlar_inhouse_files: List[dict]
+    cities: List[dict]
 
 # Helper Functions
 def hash_password(password: str) -> str:
