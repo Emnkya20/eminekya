@@ -5,6 +5,8 @@ import { API, getAuthHeaders } from '../App';
 import Layout from '../components/Layout';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
+import { Label } from '../components/ui/label';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '../components/ui/select';
 import { toast } from 'sonner';
 import { ArrowLeft, Upload, Download, FileSpreadsheet } from 'lucide-react';
 
@@ -12,6 +14,8 @@ const BulkUpload = () => {
   const [file, setFile] = useState(null);
   const [loading, setLoading] = useState(false);
   const [result, setResult] = useState(null);
+  const [mainCategory, setMainCategory] = useState('Senet İcraları');
+  const [subCategory, setSubCategory] = useState('Inhouse');
 
   const handleFileChange = (e) => {
     const selectedFile = e.target.files[0];
@@ -21,6 +25,16 @@ const BulkUpload = () => {
         return;
       }
       setFile(selectedFile);
+    }
+  };
+
+  const handleMainCategoryChange = (value) => {
+    setMainCategory(value);
+    // Reset sub category based on main category
+    if (value === 'Senet İcraları') {
+      setSubCategory('Inhouse');
+    } else {
+      setSubCategory('Tam Daire');
     }
   };
 
