@@ -1,5 +1,5 @@
 import { Link, useNavigate, useLocation } from 'react-router-dom';
-import { FileText, Home, Upload, LogOut, Menu } from 'lucide-react';
+import { FileText, Home, Upload, LogOut, Menu, Layers } from 'lucide-react';
 import { useState } from 'react';
 import { Button } from './ui/button';
 
@@ -19,6 +19,7 @@ const Layout = ({ children }) => {
 
   const navItems = [
     { path: '/', icon: Home, label: 'Dashboard' },
+    { path: '/categories', icon: Layers, label: 'Kategoriler' },
     { path: '/files', icon: FileText, label: 'Dosyalar' },
     { path: '/bulk-upload', icon: Upload, label: 'Toplu Yükleme' }
   ];
