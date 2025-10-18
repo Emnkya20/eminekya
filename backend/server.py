@@ -401,11 +401,6 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     files_with_properties = len([f for f in files if f['properties']])
     files_with_vehicles = len([f for f in files if f['vehicles']])
     
-    # Senet İcraları stats
-    senet_files = [f for f in files if f.get('main_category', 'Senet İcraları') == 'Senet İcraları']
-    senet_inhouse = [f for f in senet_files if f.get('sub_category', 'Inhouse') == 'Inhouse']
-    senet_roadshow = [f for f in senet_files if f.get('sub_category', 'Inhouse') == 'Road Show']
-    
     def make_file_dict(f):
         return {
             'id': f['id'], 
@@ -415,6 +410,8 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
             'city': f.get('city', ''),
             'finalization_date': f.get('finalization_date', ''),
             'total_debt': f['total_debt'],
+            'paid_amount': f['paid_amount'],
+            'remaining_debt': f['remaining_debt'],
             'company_receivable': f.get('company_receivable', 0),
             'bank_accounts': len(f.get('bank_accounts', [])),
             'properties': len(f.get('properties', [])),
@@ -423,16 +420,45 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
             'postal_check': f.get('postal_check', '')
         }
     
+    def group_by_city(file_list):
+        city_groups = {}
+        for f in file_list:
+            city = f.get('city', 'Belirtilmemiş').strip().upper() or 'Belirtilmemiş'
+            if city not in city_groups:
+                city_groups[city] = []
+            city_groups[city].append(make_file_dict(f))
+        
+        result = []
+        for city, city_files in sorted(city_groups.items()):
+            result.append({
+                'city': city,
+                'count': len(city_files),
+                'debt': sum(f['total_debt'] for f in city_files),
+                'paid': sum(f['paid_amount'] for f in city_files),
+                'remaining': sum(f['remaining_debt'] for f in city_files),
+                'files': city_files
+            })
+        return result
+    
+    # Senet İcraları
+    senet_files = [f for f in files if f.get('main_category', 'Senet İcraları') == 'Senet İcraları']
+    senet_inhouse = [f for f in senet_files if f.get('sub_category', 'Inhouse') == 'Inhouse']
+    senet_roadshow = [f for f in senet_files if f.get('sub_category', 'Inhouse') == 'Road Show']
+    
+    senet_all_files = [make_file_dict(f) for f in senet_files]
     senet_inhouse_files = [make_file_dict(f) for f in senet_inhouse]
     senet_roadshow_files = [make_file_dict(f) for f in senet_roadshow]
+    senet_roadshow_by_city = group_by_city(senet_roadshow)
     
-    # Yıldat İcraları stats
+    # Yıldat İcraları
     yildat_files = [f for f in files if f.get('main_category', 'Senet İcraları') == 'Yıldat İcraları']
     yildat_tamdaire = [f for f in yildat_files if f.get('sub_category', 'Inhouse') == 'Tam Daire']
     yildat_devremulk = [f for f in yildat_files if f.get('sub_category', 'Inhouse') == 'Devremülk']
     
+    yildat_all_files = [make_file_dict(f) for f in yildat_files]
     yildat_tamdaire_files = [make_file_dict(f) for f in yildat_tamdaire]
     yildat_devremulk_files = [make_file_dict(f) for f in yildat_devremulk]
+    yildat_devremulk_by_city = group_by_city(yildat_devremulk)
     
     # City stats
     city_counts = {}
@@ -458,18 +484,34 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
         senet_debt=sum(f['total_debt'] for f in senet_files),
         senet_paid=sum(f['paid_amount'] for f in senet_files),
         senet_remaining=sum(f['remaining_debt'] for f in senet_files),
+        senet_all_files=senet_all_files,
         senet_inhouse_count=len(senet_inhouse),
+        senet_inhouse_debt=sum(f['total_debt'] for f in senet_inhouse),
+        senet_inhouse_paid=sum(f['paid_amount'] for f in senet_inhouse),
+        senet_inhouse_remaining=sum(f['remaining_debt'] for f in senet_inhouse),
         senet_inhouse_files=senet_inhouse_files,
         senet_roadshow_count=len(senet_roadshow),
+        senet_roadshow_debt=sum(f['total_debt'] for f in senet_roadshow),
+        senet_roadshow_paid=sum(f['paid_amount'] for f in senet_roadshow),
+        senet_roadshow_remaining=sum(f['remaining_debt'] for f in senet_roadshow),
         senet_roadshow_files=senet_roadshow_files,
+        senet_roadshow_by_city=senet_roadshow_by_city,
         yildat_total=len(yildat_files),
         yildat_debt=sum(f['total_debt'] for f in yildat_files),
         yildat_paid=sum(f['paid_amount'] for f in yildat_files),
         yildat_remaining=sum(f['remaining_debt'] for f in yildat_files),
+        yildat_all_files=yildat_all_files,
         yildat_tamdaire_count=len(yildat_tamdaire),
+        yildat_tamdaire_debt=sum(f['total_debt'] for f in yildat_tamdaire),
+        yildat_tamdaire_paid=sum(f['paid_amount'] for f in yildat_tamdaire),
+        yildat_tamdaire_remaining=sum(f['remaining_debt'] for f in yildat_tamdaire),
         yildat_tamdaire_files=yildat_tamdaire_files,
         yildat_devremulk_count=len(yildat_devremulk),
+        yildat_devremulk_debt=sum(f['total_debt'] for f in yildat_devremulk),
+        yildat_devremulk_paid=sum(f['paid_amount'] for f in yildat_devremulk),
+        yildat_devremulk_remaining=sum(f['remaining_debt'] for f in yildat_devremulk),
         yildat_devremulk_files=yildat_devremulk_files,
+        yildat_devremulk_by_city=yildat_devremulk_by_city,
         cities=cities
     )
 
