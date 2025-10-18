@@ -187,24 +187,24 @@ class DashboardStats(BaseModel):
     files_with_bank_accounts: int
     files_with_properties: int
     files_with_vehicles: int
-    # İcralık Senetler stats
-    senetler_total: int
-    senetler_debt: float
-    senetler_paid: float
-    senetler_remaining: float
-    senetler_bolge_count: int
-    senetler_bolge_files: List[dict]
-    senetler_inhouse_count: int
-    senetler_inhouse_files: List[dict]
-    # İcralık Yıldatlar stats
-    yildatlar_total: int
-    yildatlar_debt: float
-    yildatlar_paid: float
-    yildatlar_remaining: float
-    yildatlar_bolge_count: int
-    yildatlar_bolge_files: List[dict]
-    yildatlar_inhouse_count: int
-    yildatlar_inhouse_files: List[dict]
+    # Senet İcraları stats
+    senet_total: int
+    senet_debt: float
+    senet_paid: float
+    senet_remaining: float
+    senet_inhouse_count: int
+    senet_inhouse_files: List[dict]
+    senet_roadshow_count: int
+    senet_roadshow_files: List[dict]
+    # Yıldat İcraları stats
+    yildat_total: int
+    yildat_debt: float
+    yildat_paid: float
+    yildat_remaining: float
+    yildat_tamdaire_count: int
+    yildat_tamdaire_files: List[dict]
+    yildat_devremulk_count: int
+    yildat_devremulk_files: List[dict]
     cities: List[dict]
 
 # Helper Functions
