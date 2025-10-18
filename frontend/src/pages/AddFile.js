@@ -16,8 +16,8 @@ const AddFile = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
-    main_category: 'İcralık Senetler',
-    sub_category: 'Bölge İcraları',
+    main_category: 'Senet İcraları',
+    sub_category: 'Inhouse',
     file_number: '',
     debtor_name: '',
     debtor_surname: '',
