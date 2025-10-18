@@ -184,6 +184,11 @@ class DashboardStats(BaseModel):
     files_with_bank_accounts: int
     files_with_properties: int
     files_with_vehicles: int
+    bolge_icralari_count: int
+    inhouse_count: int
+    bolge_icralari_debt: float
+    inhouse_debt: float
+    cities: List[dict]  # [{city: "ANKARA", count: 10}, ...]
 
 # Helper Functions
 def hash_password(password: str) -> str:
