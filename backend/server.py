@@ -529,15 +529,19 @@ async def bulk_upload(file: UploadFile = File(...), current_user: dict = Depends
             import csv
             from io import StringIO
             
-            # Try different encodings
-            for encoding in ['utf-8', 'windows-1254', 'iso-8859-9']:
+            # Try different encodings for Turkish characters
+            text = None
+            for encoding in ['utf-8-sig', 'utf-8', 'windows-1254', 'iso-8859-9', 'latin1']:
                 try:
                     text = contents.decode(encoding)
-                    break
+                    # Check if Turkish characters are decoded properly
+                    if 'Ã' not in text and '?' not in text[:1000]:
+                        break
                 except:
                     continue
-            else:
-                text = contents.decode('utf-8', errors='ignore')
+            
+            if text is None:
+                text = contents.decode('utf-8', errors='replace')
             
             reader = csv.DictReader(StringIO(text), delimiter=';')
             
