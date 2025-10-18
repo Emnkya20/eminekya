@@ -88,10 +88,10 @@ const BulkUpload = () => {
             <div className="mb-6">
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors">
                 <FileSpreadsheet className="mx-auto mb-4 text-gray-400" size={48} />
-                <p className="text-gray-600 mb-4">Excel dosyanızı seçin</p>
+                <p className="text-gray-600 mb-4">Excel veya CSV dosyanızı seçin</p>
                 <input
                   type="file"
-                  accept=".xlsx,.xls"
+                  accept=".xlsx,.xls,.csv"
                   onChange={handleFileChange}
                   className="hidden"
                   id="file-upload"
