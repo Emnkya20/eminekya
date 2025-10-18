@@ -68,7 +68,12 @@ const FileDetail = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           <Card className="p-6 lg:col-span-2">
             <div className="flex justify-between items-start mb-6">
-              <h2 className="text-2xl font-semibold">Genel Bilgiler</h2>
+              <div>
+                <h2 className="text-2xl font-semibold">Genel Bilgiler</h2>
+                <span className="inline-block mt-2 px-3 py-1 text-sm font-medium rounded-full bg-blue-100 text-blue-800">
+                  {file?.category || 'Bölge İcraları'}
+                </span>
+              </div>
               <span className={`badge ${file?.file_status === 'Aktif' ? 'badge-active' : file?.file_status === 'Kapalı' ? 'badge-closed' : 'badge-suspended'}`}>
                 {file?.file_status}
               </span>
@@ -83,6 +88,12 @@ const FileDetail = () => {
                 <div>
                   <p className="text-sm text-gray-600">TC Kimlik No</p>
                   <p className="font-medium" data-testid="tc-no">{file?.debtor_tc_no}</p>
+                </div>
+              )}
+              {file?.seizure_order && (
+                <div>
+                  <p className="text-sm text-gray-600">Hacizde Sıramız</p>
+                  <p className="font-medium text-orange-600">{file?.seizure_order}. sırada</p>
                 </div>
               )}
               {file?.execution_office && (
