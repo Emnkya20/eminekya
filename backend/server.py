@@ -84,6 +84,7 @@ class Vehicle(BaseModel):
 class ExecutionFile(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
+    category: str = "Bölge İcraları"  # Bölge İcraları veya Inhouse
     file_number: str
     debtor_name: str
     debtor_surname: str
@@ -92,6 +93,9 @@ class ExecutionFile(BaseModel):
     city: Optional[str] = None  # İl
     notification_date: Optional[str] = None  # Tebligat Çıkış Tarihi
     finalization_date: Optional[str] = None  # Kesinleşme Tarihi
+    seizure_order: Optional[int] = None  # Hacizde kaçıncı sıradayız
+    total_file_amount: Optional[float] = None  # İcra dosyası toplam rakamı
+    company_receivable: Optional[float] = None  # Firmaya kalacak rakam
     our_receivable: Optional[float] = None  # Bizim Alacağımız
     total_debt: float
     paid_amount: float = 0.0
@@ -103,6 +107,7 @@ class ExecutionFile(BaseModel):
     bank_letters: Optional[str] = None  # Banka Yazıları
     takas_bank: Optional[str] = None  # Takas Bank
     postal_check: Optional[str] = None  # Posta Çeki
+    detailed_notes: Optional[str] = None  # Detaylı notlar (ödeme sözleri, tarihler, kontroller)
     bank_accounts: List[BankAccount] = []
     properties: List[Property] = []
     vehicles: List[Vehicle] = []
