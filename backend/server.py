@@ -517,7 +517,12 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
 
 
 @api_router.post("/files/bulk-upload")
-async def bulk_upload(file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
+async def bulk_upload(
+    file: UploadFile = File(...), 
+    main_category: str = Form("Senet İcraları"),
+    sub_category: str = Form("Inhouse"),
+    current_user: dict = Depends(get_current_user)
+):
     if not file.filename.endswith(('.xlsx', '.xls', '.csv')):
         raise HTTPException(status_code=400, detail="Sadece Excel dosyaları (.xlsx, .xls) veya CSV yüklenebilir")
     
