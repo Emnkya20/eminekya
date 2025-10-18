@@ -16,6 +16,7 @@ const AddFile = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
   const [formData, setFormData] = useState({
+    category: 'Bölge İcraları',
     file_number: '',
     debtor_name: '',
     debtor_surname: '',
@@ -24,6 +25,9 @@ const AddFile = () => {
     city: '',
     notification_date: '',
     finalization_date: '',
+    seizure_order: '',
+    total_file_amount: '',
+    company_receivable: '',
     our_receivable: '',
     total_debt: '',
     paid_amount: '0',
@@ -34,6 +38,7 @@ const AddFile = () => {
     bank_letters: '',
     takas_bank: '',
     postal_check: '',
+    detailed_notes: '',
     notes: '',
     bank_accounts: [],
     properties: [],
