@@ -67,6 +67,10 @@ function App() {
           />
           <Route
             path="/"
+            element={isAuthenticated ? <CategorySelection /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/dashboard"
             element={isAuthenticated ? <Dashboard /> : <Navigate to="/login" />}
           />
           <Route
