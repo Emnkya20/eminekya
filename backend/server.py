@@ -148,7 +148,8 @@ class ExecutionFileCreate(BaseModel):
     notes: Optional[str] = None
 
 class ExecutionFileUpdate(BaseModel):
-    category: Optional[str] = None
+    main_category: Optional[str] = None
+    sub_category: Optional[str] = None
     file_number: Optional[str] = None
     debtor_name: Optional[str] = None
     debtor_surname: Optional[str] = None
