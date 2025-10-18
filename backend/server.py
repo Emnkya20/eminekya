@@ -146,6 +146,7 @@ class ExecutionFileCreate(BaseModel):
     notes: Optional[str] = None
 
 class ExecutionFileUpdate(BaseModel):
+    category: Optional[str] = None
     file_number: Optional[str] = None
     debtor_name: Optional[str] = None
     debtor_surname: Optional[str] = None
@@ -154,6 +155,9 @@ class ExecutionFileUpdate(BaseModel):
     city: Optional[str] = None
     notification_date: Optional[str] = None
     finalization_date: Optional[str] = None
+    seizure_order: Optional[int] = None
+    total_file_amount: Optional[float] = None
+    company_receivable: Optional[float] = None
     our_receivable: Optional[float] = None
     total_debt: Optional[float] = None
     paid_amount: Optional[float] = None
@@ -164,6 +168,7 @@ class ExecutionFileUpdate(BaseModel):
     bank_letters: Optional[str] = None
     takas_bank: Optional[str] = None
     postal_check: Optional[str] = None
+    detailed_notes: Optional[str] = None
     bank_accounts: Optional[List[BankAccount]] = None
     properties: Optional[List[Property]] = None
     vehicles: Optional[List[Vehicle]] = None
