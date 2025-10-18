@@ -362,70 +362,219 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
 
 @api_router.post("/files/bulk-upload")
 async def bulk_upload(file: UploadFile = File(...), current_user: dict = Depends(get_current_user)):
-    if not file.filename.endswith(('.xlsx', '.xls')):
-        raise HTTPException(status_code=400, detail="Sadece Excel dosyaları (.xlsx, .xls) yüklenebilir")
+    if not file.filename.endswith(('.xlsx', '.xls', '.csv')):
+        raise HTTPException(status_code=400, detail="Sadece Excel dosyaları (.xlsx, .xls) veya CSV yüklenebilir")
     
     try:
         contents = await file.read()
-        workbook = openpyxl.load_workbook(BytesIO(contents))
-        sheet = workbook.active
         
-        success_count = 0
-        error_count = 0
-        errors = []
-        
-        # Skip header row
-        for idx, row in enumerate(sheet.iter_rows(min_row=2, values_only=True), start=2):
-            try:
-                if not row[0]:  # Skip empty rows
+        # CSV dosyası ise
+        if file.filename.endswith('.csv'):
+            import csv
+            from io import StringIO
+            
+            # Try different encodings
+            for encoding in ['utf-8', 'windows-1254', 'iso-8859-9']:
+                try:
+                    text = contents.decode(encoding)
+                    break
+                except:
                     continue
-                
-                file_number = str(row[0]) if row[0] else ""
-                debtor_name = str(row[1]) if row[1] else ""
-                debtor_surname = str(row[2]) if row[2] else ""
-                total_debt = float(row[3]) if row[3] else 0.0
-                paid_amount = float(row[4]) if row[4] else 0.0
-                
-                if not file_number or not debtor_name or not debtor_surname:
-                    errors.append(f"Satır {idx}: Eksik bilgi")
+            else:
+                text = contents.decode('utf-8', errors='ignore')
+            
+            reader = csv.DictReader(StringIO(text), delimiter=';')
+            
+            success_count = 0
+            error_count = 0
+            errors = []
+            
+            for idx, row in enumerate(reader, start=2):
+                try:
+                    # Parse borçlu ad soyad
+                    debtor_full = row.get('BORÇLU', '').strip()
+                    if not debtor_full:
+                        continue
+                    
+                    name_parts = debtor_full.rsplit(' ', 1)
+                    debtor_name = name_parts[0] if len(name_parts) > 1 else debtor_full
+                    debtor_surname = name_parts[1] if len(name_parts) > 1 else ""
+                    
+                    file_number = row.get('DOSYA NO', '').strip()
+                    execution_office = row.get('İCRA DAİRESİ', '').strip()
+                    city = row.get('İL', '').strip()
+                    notification_date = row.get('TEBLİGAT ÇIKIŞ TARİHİ', '').strip()
+                    finalization_date = row.get('KESİNLEŞME TARİHİ', '').strip()
+                    
+                    # Parse amounts
+                    our_receivable_str = row.get('BİZİM ALACAĞIMIZ', '0').replace('₺', '').replace('.', '').replace(',', '.').strip()
+                    total_debt_str = row.get('DOSYA BORCU', '0').replace('₺', '').replace('.', '').replace(',', '.').strip()
+                    paid_amount_str = row.get('BİZE YAPTIĞI ÖDEMELER', '0').replace('₺', '').replace('.', '').replace(',', '.').strip()
+                    
+                    try:
+                        our_receivable = float(our_receivable_str) if our_receivable_str else 0.0
+                    except:
+                        our_receivable = 0.0
+                    
+                    try:
+                        total_debt = float(total_debt_str) if total_debt_str else 0.0
+                    except:
+                        total_debt = 0.0
+                    
+                    try:
+                        paid_amount = float(paid_amount_str) if paid_amount_str else 0.0
+                    except:
+                        paid_amount = 0.0
+                    
+                    if not file_number or not debtor_name:
+                        error_count += 1
+                        continue
+                    
+                    # Check if file exists
+                    existing = await db.execution_files.find_one({"file_number": file_number})
+                    if existing:
+                        errors.append(f"Satır {idx}: Dosya {file_number} zaten mevcut")
+                        error_count += 1
+                        continue
+                    
+                    remaining_debt = total_debt - paid_amount
+                    
+                    # Collect other fields
+                    payment_plan = row.get('ÖDEME PLANI', '').strip()
+                    creditor_files = row.get('ALACAKLI İCRA DOSYASI', '').strip()
+                    sgk_status = row.get('SGK', '').strip()
+                    bank_letters = row.get('BANKA YAZILARI', '').strip()
+                    takas_bank = row.get('TAKAS BANK', '').strip()
+                    postal_check = row.get('POSTA ÇEKİ', '').strip()
+                    notes = row.get('İNFO', '').strip()
+                    
+                    # Parse vehicles
+                    vehicles = []
+                    vehicle_str = row.get('ARAÇ', '').strip()
+                    if vehicle_str and vehicle_str.upper() not in ['YOK', '']:
+                        vehicles.append({
+                            'vehicle_type': vehicle_str,
+                            'brand': '',
+                            'model': '',
+                            'plate_number': '',
+                            'year': None,
+                            'has_seizure': False,
+                            'value': 0
+                        })
+                    
+                    # Parse properties
+                    properties = []
+                    property_str = row.get('TAŞINMAZ DURUMU', '').strip()
+                    if property_str and property_str.upper() not in ['YOK', '']:
+                        properties.append({
+                            'property_type': property_str,
+                            'location': city,
+                            'title_deed_number': '',
+                            'has_seizure': False,
+                            'value': 0,
+                            'notes': ''
+                        })
+                    
+                    exec_file = ExecutionFile(
+                        file_number=file_number,
+                        debtor_name=debtor_name,
+                        debtor_surname=debtor_surname,
+                        execution_office=execution_office,
+                        city=city,
+                        notification_date=notification_date,
+                        finalization_date=finalization_date,
+                        our_receivable=our_receivable,
+                        total_debt=total_debt,
+                        paid_amount=paid_amount,
+                        remaining_debt=remaining_debt,
+                        payment_plan=payment_plan,
+                        creditor_files=creditor_files,
+                        sgk_status=sgk_status,
+                        bank_letters=bank_letters,
+                        takas_bank=takas_bank,
+                        postal_check=postal_check,
+                        vehicles=vehicles,
+                        properties=properties,
+                        notes=notes,
+                        created_by=current_user['username']
+                    )
+                    
+                    doc = exec_file.model_dump()
+                    doc['created_at'] = doc['created_at'].isoformat()
+                    doc['updated_at'] = doc['updated_at'].isoformat()
+                    
+                    await db.execution_files.insert_one(doc)
+                    success_count += 1
+                    
+                except Exception as e:
+                    errors.append(f"Satır {idx}: {str(e)}")
                     error_count += 1
-                    continue
-                
-                # Check if file exists
-                existing = await db.execution_files.find_one({"file_number": file_number})
-                if existing:
-                    errors.append(f"Satır {idx}: Dosya numarası {file_number} zaten mevcut")
-                    error_count += 1
-                    continue
-                
-                remaining_debt = total_debt - paid_amount
-                
-                exec_file = ExecutionFile(
-                    file_number=file_number,
-                    debtor_name=debtor_name,
-                    debtor_surname=debtor_surname,
-                    total_debt=total_debt,
-                    paid_amount=paid_amount,
-                    remaining_debt=remaining_debt,
-                    created_by=current_user['username']
-                )
-                
-                doc = exec_file.model_dump()
-                doc['created_at'] = doc['created_at'].isoformat()
-                doc['updated_at'] = doc['updated_at'].isoformat()
-                
-                await db.execution_files.insert_one(doc)
-                success_count += 1
-                
-            except Exception as e:
-                errors.append(f"Satır {idx}: {str(e)}")
-                error_count += 1
+            
+            return {
+                "success_count": success_count,
+                "error_count": error_count,
+                "errors": errors[:10]
+            }
         
-        return {
-            "success_count": success_count,
-            "error_count": error_count,
-            "errors": errors[:10]  # Return first 10 errors
-        }
+        # Excel dosyası ise (eski format)
+        else:
+            workbook = openpyxl.load_workbook(BytesIO(contents))
+            sheet = workbook.active
+            
+            success_count = 0
+            error_count = 0
+            errors = []
+            
+            for idx, row in enumerate(sheet.iter_rows(min_row=2, values_only=True), start=2):
+                try:
+                    if not row[0]:
+                        continue
+                    
+                    file_number = str(row[0]) if row[0] else ""
+                    debtor_name = str(row[1]) if row[1] else ""
+                    debtor_surname = str(row[2]) if row[2] else ""
+                    total_debt = float(row[3]) if row[3] else 0.0
+                    paid_amount = float(row[4]) if row[4] else 0.0
+                    
+                    if not file_number or not debtor_name or not debtor_surname:
+                        errors.append(f"Satır {idx}: Eksik bilgi")
+                        error_count += 1
+                        continue
+                    
+                    existing = await db.execution_files.find_one({"file_number": file_number})
+                    if existing:
+                        errors.append(f"Satır {idx}: Dosya {file_number} zaten mevcut")
+                        error_count += 1
+                        continue
+                    
+                    remaining_debt = total_debt - paid_amount
+                    
+                    exec_file = ExecutionFile(
+                        file_number=file_number,
+                        debtor_name=debtor_name,
+                        debtor_surname=debtor_surname,
+                        total_debt=total_debt,
+                        paid_amount=paid_amount,
+                        remaining_debt=remaining_debt,
+                        created_by=current_user['username']
+                    )
+                    
+                    doc = exec_file.model_dump()
+                    doc['created_at'] = doc['created_at'].isoformat()
+                    doc['updated_at'] = doc['updated_at'].isoformat()
+                    
+                    await db.execution_files.insert_one(doc)
+                    success_count += 1
+                    
+                except Exception as e:
+                    errors.append(f"Satır {idx}: {str(e)}")
+                    error_count += 1
+            
+            return {
+                "success_count": success_count,
+                "error_count": error_count,
+                "errors": errors[:10]
+            }
         
     except Exception as e:
         raise HTTPException(status_code=400, detail=f"Dosya işlenirken hata oluştu: {str(e)}")
