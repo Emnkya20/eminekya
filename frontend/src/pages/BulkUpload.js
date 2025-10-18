@@ -179,7 +179,8 @@ const BulkUpload = () => {
             <div className="p-4 bg-yellow-50 rounded-lg">
               <h3 className="font-medium text-yellow-800 mb-2">Önemli Notlar</h3>
               <ul className="text-sm text-yellow-700 list-disc list-inside space-y-1">
-                <li>Sadece .xlsx ve .xls formatları desteklenir</li>
+                <li>Excel: .xlsx ve .xls formatları desteklenir</li>
+                <li>CSV: semicolon (;) ile ayrılmış, Windows-1254 veya UTF-8 encoding</li>
                 <li>İlk satır başlık satırıdır, atlanır</li>
                 <li>Mevcut dosya numaraları tekrar yüklenemez</li>
                 <li>Zorunlu alanlar boş bırakılamaz</li>
