@@ -209,6 +209,24 @@ const Dashboard = () => {
               </div>
             </div>
           </Card>
+
+          <Card className="p-6">
+            <h3 className="text-lg font-semibold mb-4">İllere Göre Dağılım</h3>
+            <div className="space-y-3 max-h-64 overflow-y-auto">
+              {stats?.cities && stats.cities.length > 0 ? (
+                stats.cities.slice(0, 10).map((cityData, idx) => (
+                  <div key={idx} className="flex justify-between items-center py-2 border-b border-gray-100">
+                    <span className="text-gray-700 font-medium">{cityData.city}</span>
+                    <span className="px-3 py-1 bg-blue-100 text-blue-700 rounded-full text-sm font-semibold">
+                      {cityData.count}
+                    </span>
+                  </div>
+                ))
+              ) : (
+                <p className="text-gray-500 text-sm">İl bilgisi bulunamadı</p>
+              )}
+            </div>
+          </Card>
         </div>
       </div>
     </Layout>
