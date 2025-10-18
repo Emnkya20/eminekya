@@ -118,7 +118,8 @@ class ExecutionFile(BaseModel):
     created_by: str
 
 class ExecutionFileCreate(BaseModel):
-    category: str = "Bölge İcraları"
+    main_category: str = "İcralık Senetler"
+    sub_category: str = "Bölge İcraları"
     file_number: str
     debtor_name: str
     debtor_surname: str
