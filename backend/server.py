@@ -116,9 +116,20 @@ class ExecutionFileCreate(BaseModel):
     debtor_name: str
     debtor_surname: str
     debtor_tc_no: Optional[str] = None
+    execution_office: Optional[str] = None
+    city: Optional[str] = None
+    notification_date: Optional[str] = None
+    finalization_date: Optional[str] = None
+    our_receivable: Optional[float] = None
     total_debt: float
     paid_amount: float = 0.0
     file_status: str = "Aktif"
+    payment_plan: Optional[str] = None
+    creditor_files: Optional[str] = None
+    sgk_status: Optional[str] = None
+    bank_letters: Optional[str] = None
+    takas_bank: Optional[str] = None
+    postal_check: Optional[str] = None
     bank_accounts: List[BankAccount] = []
     properties: List[Property] = []
     vehicles: List[Vehicle] = []
