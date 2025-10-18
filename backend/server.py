@@ -117,6 +117,7 @@ class ExecutionFile(BaseModel):
     created_by: str
 
 class ExecutionFileCreate(BaseModel):
+    category: str = "Bölge İcraları"
     file_number: str
     debtor_name: str
     debtor_surname: str
@@ -125,6 +126,9 @@ class ExecutionFileCreate(BaseModel):
     city: Optional[str] = None
     notification_date: Optional[str] = None
     finalization_date: Optional[str] = None
+    seizure_order: Optional[int] = None
+    total_file_amount: Optional[float] = None
+    company_receivable: Optional[float] = None
     our_receivable: Optional[float] = None
     total_debt: float
     paid_amount: float = 0.0
@@ -135,6 +139,7 @@ class ExecutionFileCreate(BaseModel):
     bank_letters: Optional[str] = None
     takas_bank: Optional[str] = None
     postal_check: Optional[str] = None
+    detailed_notes: Optional[str] = None
     bank_accounts: List[BankAccount] = []
     properties: List[Property] = []
     vehicles: List[Vehicle] = []
