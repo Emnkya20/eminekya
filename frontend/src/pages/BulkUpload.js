@@ -101,6 +101,43 @@ const BulkUpload = () => {
           <Card className="p-6">
             <h2 className="text-xl font-semibold mb-4">Dosya Yükleme</h2>
             
+            <div className="mb-6 space-y-4">
+              <div>
+                <Label htmlFor="main_category">Ana Kategori *</Label>
+                <Select value={mainCategory} onValueChange={handleMainCategoryChange}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="Senet İcraları">Senet İcraları</SelectItem>
+                    <SelectItem value="Yıldat İcraları">Yıldat İcraları</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+
+              <div>
+                <Label htmlFor="sub_category">Alt Kategori *</Label>
+                <Select value={subCategory} onValueChange={setSubCategory}>
+                  <SelectTrigger className="mt-1">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {mainCategory === 'Senet İcraları' ? (
+                      <>
+                        <SelectItem value="Inhouse">Inhouse</SelectItem>
+                        <SelectItem value="Road Show">Road Show</SelectItem>
+                      </>
+                    ) : (
+                      <>
+                        <SelectItem value="Tam Daire">Tam Daire</SelectItem>
+                        <SelectItem value="Devremülk">Devremülk</SelectItem>
+                      </>
+                    )}
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+
             <div className="mb-6">
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-8 text-center hover:border-blue-500 transition-colors">
                 <FileSpreadsheet className="mx-auto mb-4 text-gray-400" size={48} />
