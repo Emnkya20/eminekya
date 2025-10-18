@@ -368,6 +368,24 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     files_with_properties = len([f for f in files if f['properties']])
     files_with_vehicles = len([f for f in files if f['vehicles']])
     
+    # Category stats
+    bolge_icralari_files = [f for f in files if f.get('category', 'Bölge İcraları') == 'Bölge İcraları']
+    inhouse_files = [f for f in files if f.get('category', 'Bölge İcraları') == 'Inhouse']
+    bolge_icralari_count = len(bolge_icralari_files)
+    inhouse_count = len(inhouse_files)
+    bolge_icralari_debt = sum(f['total_debt'] for f in bolge_icralari_files)
+    inhouse_debt = sum(f['total_debt'] for f in inhouse_files)
+    
+    # City stats
+    city_counts = {}
+    for f in files:
+        city = f.get('city', 'Belirtilmemiş')
+        if city and city.strip():
+            city = city.strip().upper()
+            city_counts[city] = city_counts.get(city, 0) + 1
+    
+    cities = [{"city": city, "count": count} for city, count in sorted(city_counts.items(), key=lambda x: x[1], reverse=True)]
+    
     return DashboardStats(
         total_files=total_files,
         active_files=active_files,
@@ -377,7 +395,12 @@ async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
         total_remaining=total_remaining,
         files_with_bank_accounts=files_with_bank_accounts,
         files_with_properties=files_with_properties,
-        files_with_vehicles=files_with_vehicles
+        files_with_vehicles=files_with_vehicles,
+        bolge_icralari_count=bolge_icralari_count,
+        inhouse_count=inhouse_count,
+        bolge_icralari_debt=bolge_icralari_debt,
+        inhouse_debt=inhouse_debt,
+        cities=cities
     )
 
 @api_router.post("/files/bulk-upload")
