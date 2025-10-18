@@ -47,6 +47,8 @@ const BulkUpload = () => {
     setLoading(true);
     const formData = new FormData();
     formData.append('file', file);
+    formData.append('main_category', mainCategory);
+    formData.append('sub_category', subCategory);
 
     try {
       const headers = getAuthHeaders();
