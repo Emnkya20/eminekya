@@ -88,10 +88,21 @@ class ExecutionFile(BaseModel):
     debtor_name: str
     debtor_surname: str
     debtor_tc_no: Optional[str] = None
+    execution_office: Optional[str] = None  # İcra Dairesi
+    city: Optional[str] = None  # İl
+    notification_date: Optional[str] = None  # Tebligat Çıkış Tarihi
+    finalization_date: Optional[str] = None  # Kesinleşme Tarihi
+    our_receivable: Optional[float] = None  # Bizim Alacağımız
     total_debt: float
     paid_amount: float = 0.0
     remaining_debt: float
     file_status: str = "Aktif"  # Aktif, Kapalı, Askıda
+    payment_plan: Optional[str] = None  # Ödeme Planı
+    creditor_files: Optional[str] = None  # Alacaklı İcra Dosyası
+    sgk_status: Optional[str] = None  # SGK Durumu
+    bank_letters: Optional[str] = None  # Banka Yazıları
+    takas_bank: Optional[str] = None  # Takas Bank
+    postal_check: Optional[str] = None  # Posta Çeki
     bank_accounts: List[BankAccount] = []
     properties: List[Property] = []
     vehicles: List[Vehicle] = []
