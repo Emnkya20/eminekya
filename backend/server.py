@@ -84,7 +84,8 @@ class Vehicle(BaseModel):
 class ExecutionFile(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
-    category: str = "Bölge İcraları"  # Bölge İcraları veya Inhouse
+    main_category: str = "İcralık Senetler"  # İcralık Senetler veya İcralık Yıldatlar
+    sub_category: str = "Bölge İcraları"  # Bölge İcraları veya Inhouse
     file_number: str
     debtor_name: str
     debtor_surname: str
