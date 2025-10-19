@@ -111,11 +111,14 @@ backend:
     file: "backend/server.py"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Added Document model, file upload endpoint /api/files/{file_id}/upload-document, delete document endpoint, and StaticFiles mounting for serving uploads"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Document upload/delete functionality working perfectly. Successfully uploaded PDF with Turkish characters, verified file accessibility via /uploads/{filename}, and confirmed document deletion removes both DB record and file from filesystem. All file types (.pdf, .doc, .docx, .xls, .xlsx, .jpg, .jpeg, .png, .gif, .bmp) properly validated."
   
   - task: "Add Turkish banks list and API endpoint"
     implemented: true
