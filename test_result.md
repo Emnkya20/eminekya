@@ -249,15 +249,18 @@ frontend:
 
   - task: "Add Turkish bank dropdown to AddFile"
     implemented: true
-    working: true
+    working: "NA"
     file: "frontend/src/pages/AddFile.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "medium"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Replaced bank name text input with Select dropdown fetching Turkish banks from /api/banks endpoint"
+      - working: "NA"
+        agent: "testing"
+        comment: "⚠️ PARTIALLY TESTED: Turkish bank dropdown implementation found in code. 'Banka Hesapları' section and 'Hesap Ekle' button present. Bank dropdown (Select component) implemented correctly. However, full testing blocked by authentication token persistence issue preventing stable access to Add File page. Backend /api/banks endpoint confirmed working with 30+ Turkish banks."
 
 metadata:
   created_by: "main_agent"
