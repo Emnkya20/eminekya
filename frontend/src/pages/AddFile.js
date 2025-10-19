@@ -47,6 +47,21 @@ const AddFile = () => {
     vehicles: []
   });
 
+  useEffect(() => {
+    fetchBanks();
+  }, []);
+
+  const fetchBanks = async () => {
+    try {
+      const response = await axios.get(`${API}/banks`, {
+        headers: getAuthHeaders()
+      });
+      setBanks(response.data.banks || []);
+    } catch (error) {
+      console.error('Bankalar yüklenemedi:', error);
+    }
+  };
+
   const addBankAccount = () => {
     setFormData({
       ...formData,
