@@ -177,15 +177,20 @@
 
         return (
             <>
-                <Helmet><title>Yönetim Paneli | Akropol Termal İcra Takip Sistemi</title></Helmet>
+                <Helmet>
+                    <title>Yönetim Paneli | Akropol Termal İcra Takip Sistemi</title>
+                    <meta name="description" content="Kullanıcı yönetimi ve sistem ayarları" />
+                </Helmet>
                 <div className="min-h-screen bg-slate-50 text-slate-800">
                     <Header onLogout={signOut} showLogout={true} />
-                    <div className="container mx-auto px-4 py-8">
+                    <main className="container mx-auto px-4 py-8" role="main">
                         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-                            <div className="flex items-center mb-8">
-                                <Button variant="outline" className="mr-4" onClick={() => navigate('/select')}><ArrowLeft className="w-4 h-4 mr-2" /> Geri</Button>
+                            <header className="flex items-center mb-8">
+                                <Button variant="outline" className="mr-4" onClick={() => navigate('/select')} aria-label="Ana sayfaya geri dön">
+                                    <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" /> Geri
+                                </Button>
                                 <h1 className="text-3xl font-bold text-slate-800">Yönetim Paneli</h1>
-                            </div>
+                            </header>
                             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
                                 <div className="lg:col-span-2">
                                     <AdminCard icon={<Users />} title="Kullanıcı Yönetimi">
