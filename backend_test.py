@@ -471,8 +471,8 @@ class IcraFileAPITester:
         return False
 
 def main():
-    print("🚀 Starting İcra Dosya Takip API Tests")
-    print("=" * 50)
+    print("🚀 Starting Turkish İcra Dosya Takip API Tests")
+    print("=" * 60)
     
     tester = IcraFileAPITester()
     
@@ -491,21 +491,36 @@ def main():
     
     tester.test_get_current_user()
     
-    # Test execution file operations
-    print("\n📁 EXECUTION FILE TESTS")
+    # Test Turkish banks API
+    print("\n🏦 TURKISH BANKS API TESTS")
+    print("-" * 30)
+    
+    tester.test_turkish_banks_api()
+    
+    # Test execution file operations with Turkish characters
+    print("\n📁 EXECUTION FILE TESTS (Turkish Characters)")
     print("-" * 30)
     
     tester.test_create_execution_file()
+    tester.test_create_roadshow_file()
     tester.test_get_all_files()
     tester.test_get_file_by_id()
     tester.test_update_file()
+    
+    # Test document upload functionality
+    print("\n📎 DOCUMENT UPLOAD TESTS")
+    print("-" * 30)
+    
+    tester.test_document_upload()
+    tester.test_document_access()
+    tester.test_document_deletion()
     
     # Test dashboard and bulk operations
     print("\n📊 DASHBOARD & BULK TESTS")
     print("-" * 30)
     
     tester.test_dashboard_stats()
-    tester.test_bulk_upload()
+    tester.test_bulk_upload_turkish_chars()
     
     # Test deletion (last to avoid affecting other tests)
     print("\n🗑️ DELETION TESTS")
@@ -514,14 +529,14 @@ def main():
     tester.test_delete_file()
     
     # Print final results
-    print("\n" + "=" * 50)
+    print("\n" + "=" * 60)
     print(f"📊 FINAL RESULTS")
     print(f"Tests passed: {tester.tests_passed}/{tester.tests_run}")
     success_rate = (tester.tests_passed / tester.tests_run * 100) if tester.tests_run > 0 else 0
     print(f"Success rate: {success_rate:.1f}%")
     
     if success_rate >= 80:
-        print("✅ Backend API tests mostly successful!")
+        print("✅ Turkish İcra Dosya Takip Backend API tests mostly successful!")
         return 0
     else:
         print("❌ Backend API tests have significant failures")
