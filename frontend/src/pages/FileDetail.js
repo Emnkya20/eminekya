@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
 import axios from 'axios';
 import { API, getAuthHeaders } from '../App';
@@ -6,7 +6,7 @@ import Layout from '../components/Layout';
 import { Button } from '../components/ui/button';
 import { Card } from '../components/ui/card';
 import { toast } from 'sonner';
-import { ArrowLeft, Edit, Building, Car, CreditCard } from 'lucide-react';
+import { ArrowLeft, Edit, Building, Car, CreditCard, FileText, Upload, Trash2, Download } from 'lucide-react';
 
 const FileDetail = () => {
   const { id } = useParams();
