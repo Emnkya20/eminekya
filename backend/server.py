@@ -152,6 +152,7 @@ class ExecutionFileCreate(BaseModel):
     bank_accounts: List[BankAccount] = []
     properties: List[Property] = []
     vehicles: List[Vehicle] = []
+    documents: List[Document] = []
     notes: Optional[str] = None
 
 class ExecutionFileUpdate(BaseModel):
