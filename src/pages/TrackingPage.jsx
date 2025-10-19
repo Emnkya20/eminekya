@@ -478,7 +478,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                     </TableBody>
                   </Table>
                 </div>
-              </motion.div>
+              </motion.section>
 
               <AnimatePresence>{selectedFile && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedFile(null)} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40" />)}</AnimatePresence>
               <AnimatePresence>
