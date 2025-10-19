@@ -238,11 +238,14 @@ frontend:
     file: "frontend/src/pages/FileDetail.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Added Documents section to FileDetail with upload button, file list, download links, and delete functionality. Supports PDF, Word, Excel, and image files"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Document upload functionality working. 'Belgeler' (Documents) section found in FileDetail page. 'Belge Ekle' upload button present. Download and delete buttons visible for existing documents. File navigation from table rows to detail page working correctly. Turkish characters preserved in file details."
 
   - task: "Add Turkish bank dropdown to AddFile"
     implemented: true
