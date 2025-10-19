@@ -388,7 +388,15 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                     <caption className="sr-only">İcra dosyaları listesi</caption>
                     <TableHeader>
                       <TableRow>
-                        {hasEditPermission && (<TableHead className="w-[50px] sticky left-0 bg-white z-10"><Checkbox onCheckedChange={handleSelectAll} checked={filteredFiles.length > 0 && selectedRows.size === filteredFiles.length} /></TableHead>)}
+                        {hasEditPermission && (
+                          <TableHead className="w-[50px] sticky left-0 bg-white z-10">
+                            <Checkbox 
+                              onCheckedChange={handleSelectAll} 
+                              checked={filteredFiles.length > 0 && selectedRows.size === filteredFiles.length}
+                              aria-label="Tümünü seç" 
+                            />
+                          </TableHead>
+                        )}
                         <TableHead className="sticky left-[50px] bg-white z-10">SIRA</TableHead>
                         <TableHead className="sticky left-[120px] bg-white z-10">BORÇLU</TableHead>
                         <TableHead>İCRA DAİRESİ</TableHead>
