@@ -208,11 +208,14 @@ frontend:
     file: "frontend/src/pages/InhousePage.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Completely rewrote InhousePage with 4 statistics cards (Total Files, Total Debt, Paid, Remaining) and professional table layout showing debtor, file number, city, finalization date, debt amounts, and assets"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Inhouse page working perfectly. Found 4 statistics cards with correct Turkish labels (Toplam Dosya, Toplam Borç, Ödenen, Kalan Borç). Professional table with all expected headers (Borçlu, Dosya No, İl, Kesinleşme Tarihi, Dosya Borcu, Firmaya Kalacak, Varlıklar, İşlem). 39 file rows displayed. Click navigation to file detail working. Turkish characters display correctly."
 
   - task: "Convert RoadShowPage to table format with city grouping"
     implemented: true
