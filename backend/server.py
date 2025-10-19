@@ -345,6 +345,11 @@ async def login(credentials: UserLogin):
 async def get_me(current_user: dict = Depends(get_current_user)):
     return {"username": current_user['username'], "full_name": current_user['full_name'], "id": current_user['id']}
 
+# Utility Routes
+@api_router.get("/banks")
+async def get_banks():
+    return {"banks": TURKISH_BANKS}
+
 # Execution File Routes
 @api_router.post("/files", response_model=ExecutionFile)
 async def create_file(file_data: ExecutionFileCreate, current_user: dict = Depends(get_current_user)):
