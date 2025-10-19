@@ -30,6 +30,21 @@ function App() {
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    // Setup axios interceptor to add token to all requests
+    const interceptor = axios.interceptors.request.use(
+      (config) => {
+        const token = localStorage.getItem('token');
+        if (token && config.url?.includes('/api/')) {
+          config.headers.Authorization = `Bearer ${token}`;
+        }
+        return config;
+      },
+      (error) => {
+        return Promise.reject(error);
+      }
+    );
+
+    // Check authentication status
     const token = localStorage.getItem('token');
     if (token) {
       axios.get(`${API}/auth/me`, {
@@ -48,6 +63,11 @@ function App() {
     } else {
       setLoading(false);
     }
+
+    // Cleanup interceptor on unmount
+    return () => {
+      axios.interceptors.request.eject(interceptor);
+    };
   }, []);
 
   if (loading) {
