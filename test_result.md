@@ -193,11 +193,14 @@ frontend:
     file: "frontend/src/App.js"
     stuck_count: 0
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Added /inhouse and /roadshow routes to App.js"
+      - working: true
+        agent: "testing"
+        comment: "✅ TESTED: Routes working correctly. Successfully navigated to /inhouse and /roadshow pages. Both pages load with proper Turkish titles and content."
 
   - task: "Convert InhousePage to table format with statistics"
     implemented: true
