@@ -339,14 +339,25 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                   )}
                 </div>
 
-                <div className="flex flex-wrap gap-3">
+                <nav className="flex flex-wrap gap-3" aria-label="Toplu işlemler">
                   {hasEditPermission && (
                     <>
-                      <input type="file" ref={fileInputRef} onChange={handleFileChange} className="hidden" accept=".xlsx, .xls" />
-                      <Button onClick={handleBulkUploadClick} variant="outline"><Upload className="w-4 h-4 mr-2" /> Toplu Yükle (Excel)</Button>
+                      <input 
+                        type="file" 
+                        ref={fileInputRef} 
+                        onChange={handleFileChange} 
+                        className="hidden" 
+                        accept=".xlsx, .xls"
+                        aria-label="Excel dosyası seç" 
+                      />
+                      <Button onClick={handleBulkUploadClick} variant="outline" aria-label="Excel ile toplu yükleme yap">
+                        <Upload className="w-4 h-4 mr-2" aria-hidden="true" /> Toplu Yükle (Excel)
+                      </Button>
                     </>
                   )}
-                  <Button onClick={handleExportReport} variant="outline"><Download className="w-4 h-4 mr-2" /> Rapor Al</Button>
+                  <Button onClick={handleExportReport} variant="outline" aria-label="Rapor indir">
+                    <Download className="w-4 h-4 mr-2" aria-hidden="true" /> Rapor Al
+                  </Button>
                   {hasEditPermission && selectedRows.size > 0 && (
                     <AlertDialog>
                       <AlertDialogTrigger asChild><Button variant="destructive"><Trash2 className="w-4 h-4 mr-2" /> Seçili ({selectedRows.size}) Dosyayı Sil</Button></AlertDialogTrigger>
