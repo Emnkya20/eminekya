@@ -32,7 +32,6 @@ const RoadShowPage = () => {
       const roadShowFiles = response.data.filter(f => 
         f.main_category === 'Senet İcraları' && f.sub_category === 'Road Show'
       );
-      setFiles(roadShowFiles);
       
       // Calculate statistics
       const totalDebt = roadShowFiles.reduce((sum, f) => sum + (f.total_debt || 0), 0);
@@ -53,6 +52,9 @@ const RoadShowPage = () => {
         initialExpanded[city] = true;
       });
       setExpandedCities(initialExpanded);
+      
+      // Set files after expandedCities is updated
+      setFiles(roadShowFiles);
     } catch (error) {
       toast.error('Dosyalar yüklenemedi');
     } finally {
