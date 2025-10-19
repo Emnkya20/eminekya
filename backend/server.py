@@ -849,6 +849,11 @@ async def bulk_upload(
 
 app.include_router(api_router)
 
+# Mount uploads directory for serving files
+uploads_dir = ROOT_DIR / "uploads"
+uploads_dir.mkdir(exist_ok=True)
+app.mount("/uploads", StaticFiles(directory=str(uploads_dir)), name="uploads")
+
 app.add_middleware(
     CORSMiddleware,
     allow_credentials=True,
