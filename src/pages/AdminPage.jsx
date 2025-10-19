@@ -191,15 +191,23 @@
                                 </Button>
                                 <h1 className="text-3xl font-bold text-slate-800">Yönetim Paneli</h1>
                             </header>
-                            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-                                <div className="lg:col-span-2">
-                                    <AdminCard icon={<Users />} title="Kullanıcı Yönetimi">
+                            <section className="grid grid-cols-1 lg:grid-cols-3 gap-8" aria-label="Yönetim bölümleri">
+                                <article className="lg:col-span-2">
+                                    <AdminCard icon={<Users aria-hidden="true" />} title="Kullanıcı Yönetimi">
                                         <div className="flex justify-end mb-4">
-                                            <Button onClick={openAddUserDialog} className="bg-gradient-to-r from-blue-500 to-blue-600 text-white"><UserPlus className="w-4 h-4 mr-2" /> Yeni Kullanıcı Ekle</Button>
+                                            <Button onClick={openAddUserDialog} className="bg-gradient-to-r from-blue-500 to-blue-600 text-white" aria-label="Yeni kullanıcı ekle">
+                                                <UserPlus className="w-4 h-4 mr-2" aria-hidden="true" /> Yeni Kullanıcı Ekle
+                                            </Button>
                                         </div>
                                         <div className="border border-slate-200 rounded-lg bg-white">
                                             <Table>
-                                                <TableHeader><TableRow><TableHead>Kullanıcı</TableHead><TableHead>İzinler</TableHead><TableHead className="text-right">İşlemler</TableHead></TableRow></TableHeader>
+                                                <TableHeader>
+                                                    <TableRow>
+                                                        <TableHead>Kullanıcı</TableHead>
+                                                        <TableHead>İzinler</TableHead>
+                                                        <TableHead className="text-right">İşlemler</TableHead>
+                                                    </TableRow>
+                                                </TableHeader>
                                                 <TableBody>
                                                     {users.map(u => (
                                                         <TableRow key={u.id}>
@@ -207,14 +215,20 @@
                                                                 <div className="font-medium">{u.username}</div>
                                                                 <div className={`text-xs ${u.role === 'admin' ? 'text-amber-600' : 'text-slate-500'}`}>{u.role}</div>
                                                             </TableCell>
-                                                            <TableCell><div className="flex flex-wrap gap-1.5">
-                                                                {u.permissions?.canSeeSenet && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800">Senet</span>}
-                                                                {u.permissions?.canSeeYildat && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800">Yıldat</span>}
-                                                                {u.canEdit && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800">Düzenleme</span>}
-                                                            </div></TableCell>
+                                                            <TableCell>
+                                                                <div className="flex flex-wrap gap-1.5" role="list" aria-label={`${u.username} izinleri`}>
+                                                                    {u.permissions?.canSeeSenet && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-blue-100 text-blue-800" role="listitem">Senet</span>}
+                                                                    {u.permissions?.canSeeYildat && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-indigo-100 text-indigo-800" role="listitem">Yıldat</span>}
+                                                                    {u.canEdit && <span className="px-2 py-0.5 text-xs font-semibold rounded-full bg-green-100 text-green-800" role="listitem">Düzenleme</span>}
+                                                                </div>
+                                                            </TableCell>
                                                             <TableCell className="text-right">
-                                                                <Button onClick={() => openEditUserDialog(u)} variant="ghost" size="icon" className="mr-1"><Edit className="w-4 h-4" /></Button>
-                                                                <Button onClick={() => setDeletingUser(u)} variant="ghost" size="icon" className="text-red-500"><Trash2 className="w-4 h-4" /></Button>
+                                                                <Button onClick={() => openEditUserDialog(u)} variant="ghost" size="icon" className="mr-1" aria-label={`${u.username} kullanıcısını düzenle`}>
+                                                                    <Edit className="w-4 h-4" aria-hidden="true" />
+                                                                </Button>
+                                                                <Button onClick={() => setDeletingUser(u)} variant="ghost" size="icon" className="text-red-500" aria-label={`${u.username} kullanıcısını sil`}>
+                                                                    <Trash2 className="w-4 h-4" aria-hidden="true" />
+                                                                </Button>
                                                             </TableCell>
                                                         </TableRow>
                                                     ))}
@@ -222,9 +236,18 @@
                                             </Table>
                                         </div>
                                     </AdminCard>
-                                </div>
-                                <div className="lg:col-span-1"><AdminCard icon={<Settings />} title="Sistem Ayarları"><div className="space-y-4"><p className="text-slate-500">Sistem genelindeki ayarları buradan yönetin.</p><Button onClick={() => navigate('/settings')} variant="outline" className="w-full justify-center">Ayarları Değiştir</Button></div></AdminCard></div>
-                            </div>
+                                </article>
+                                <aside className="lg:col-span-1">
+                                    <AdminCard icon={<Settings aria-hidden="true" />} title="Sistem Ayarları">
+                                        <div className="space-y-4">
+                                            <p className="text-slate-500">Sistem genelindeki ayarları buradan yönetin.</p>
+                                            <Button onClick={() => navigate('/settings')} variant="outline" className="w-full justify-center">
+                                                Ayarları Değiştir
+                                            </Button>
+                                        </div>
+                                    </AdminCard>
+                                </aside>
+                            </section>
                         </motion.div>
                     </div>
                     <UserDialog isOpen={isUserDialogOpen} onClose={() => setIsUserDialogOpen(false)} onSave={handleSaveUser} user={editingUser} />
