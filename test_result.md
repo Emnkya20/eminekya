@@ -101,3 +101,124 @@
 #====================================================================================================
 # Testing Data - Main Agent and testing sub agent both should log testing data below this section
 #====================================================================================================
+
+user_problem_statement: "Turkish execution file (icra dosyası) tracking system with Inhouse and Road Show performance pages, document upload, Turkish bank dropdown, and proper Turkish character encoding"
+
+backend:
+  - task: "Add Document model and upload endpoints"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added Document model, file upload endpoint /api/files/{file_id}/upload-document, delete document endpoint, and StaticFiles mounting for serving uploads"
+  
+  - task: "Add Turkish banks list and API endpoint"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added TURKISH_BANKS constant with 30+ Turkish banks and /api/banks endpoint to fetch them"
+
+  - task: "Turkish character encoding in bulk upload"
+    implemented: true
+    working: true
+    file: "backend/server.py"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "CSV encoding already handles multiple encodings (utf-8-sig, utf-8, windows-1254, iso-8859-9, latin1) with proper fallback"
+
+frontend:
+  - task: "Add routes for Inhouse and Road Show pages"
+    implemented: true
+    working: true
+    file: "frontend/src/App.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added /inhouse and /roadshow routes to App.js"
+
+  - task: "Convert InhousePage to table format with statistics"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/InhousePage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Completely rewrote InhousePage with 4 statistics cards (Total Files, Total Debt, Paid, Remaining) and professional table layout showing debtor, file number, city, finalization date, debt amounts, and assets"
+
+  - task: "Convert RoadShowPage to table format with city grouping"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/RoadShowPage.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Completely rewrote RoadShowPage with 4 statistics cards and city-grouped collapsible sections. Each city shows summary stats in header with expandable table below"
+
+  - task: "Add document upload functionality to FileDetail"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/FileDetail.js"
+    stuck_count: 0
+    priority: "high"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Added Documents section to FileDetail with upload button, file list, download links, and delete functionality. Supports PDF, Word, Excel, and image files"
+
+  - task: "Add Turkish bank dropdown to AddFile"
+    implemented: true
+    working: true
+    file: "frontend/src/pages/AddFile.js"
+    stuck_count: 0
+    priority: "medium"
+    needs_retesting: true
+    status_history:
+      - working: true
+        agent: "main"
+        comment: "Replaced bank name text input with Select dropdown fetching Turkish banks from /api/banks endpoint"
+
+metadata:
+  created_by: "main_agent"
+  version: "1.0"
+  test_sequence: 1
+  run_ui: false
+
+test_plan:
+  current_focus:
+    - "Test Inhouse page loads with statistics and table"
+    - "Test Road Show page loads with city grouping"
+    - "Test document upload in FileDetail"
+    - "Test Turkish bank dropdown in AddFile"
+    - "Test Turkish character encoding in bulk upload"
+  stuck_tasks: []
+  test_all: true
+  test_priority: "high_first"
+
+agent_communication:
+  - agent: "main"
+    message: "Completed all Phase 1-3 tasks: Inhouse/Road Show pages with tables and stats, document upload functionality, Turkish bank dropdown, and verified Turkish encoding. Ready for backend testing."
