@@ -260,10 +260,13 @@
     };
 
     const AdminCard = ({ icon, title, children }) => (
-        <div className="glass-effect rounded-2xl p-6">
-            <div className="flex items-center gap-3 mb-6"><div className="p-3 bg-blue-100/70 rounded-lg text-blue-600">{icon}</div><h2 className="text-xl font-bold text-slate-800">{title}</h2></div>
+        <article className="glass-effect rounded-2xl p-6">
+            <header className="flex items-center gap-3 mb-6">
+                <div className="p-3 bg-blue-100/70 rounded-lg text-blue-600">{icon}</div>
+                <h2 className="text-xl font-bold text-slate-800">{title}</h2>
+            </header>
             <div>{children}</div>
-        </div>
+        </article>
     );
 
     export default AdminPage;
