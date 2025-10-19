@@ -300,30 +300,157 @@ class IcraFileAPITester:
             return True
         return False
 
-    def test_bulk_upload(self):
-        """Test bulk upload functionality"""
-        # Create a simple test Excel content (CSV format for simplicity)
-        csv_content = """Dosya Numarası,Borçlu Adı,Borçlu Soyadı,Toplam Borç,Ödenen Tutar
-2024/BULK001,Mehmet,Demir,75000,5000
-2024/BULK002,Ayşe,Kaya,60000,0"""
+    def test_document_upload(self):
+        """Test document upload functionality"""
+        if not self.created_file_id:
+            print("❌ No file ID available for document upload testing")
+            return False
+            
+        # Create a simple test PDF content (mock)
+        test_content = b"Mock PDF content for testing - Turkish chars: İıŞşĞğÜüÖöÇç"
         
-        # Create a file-like object
+        # Test document upload
         files = {
-            'file': ('test_bulk.csv', csv_content, 'text/csv')
+            'file': ('test_document.pdf', test_content, 'application/pdf')
         }
         
         success, response = self.run_test(
-            "Bulk Upload",
+            "Document Upload",
             "POST",
-            "files/bulk-upload",
+            f"files/{self.created_file_id}/upload-document",
             200,
             files=files
         )
         
-        if success and 'success_count' in response:
-            print(f"   Bulk upload: {response.get('success_count')} successful, {response.get('error_count', 0)} errors")
+        if success and 'document' in response:
+            document = response['document']
+            print(f"   Uploaded document: {document.get('filename')}")
+            print(f"   File URL: {document.get('file_url')}")
             return True
         return False
+
+    def test_document_access(self):
+        """Test accessing uploaded documents via static files"""
+        if not self.created_file_id:
+            print("❌ No file ID available for document access testing")
+            return False
+            
+        # First get the file to see its documents
+        success, file_data = self.run_test(
+            "Get File for Document Access",
+            "GET",
+            f"files/{self.created_file_id}",
+            200
+        )
+        
+        if success and 'documents' in file_data and file_data['documents']:
+            document = file_data['documents'][0]
+            file_url = document['file_url']
+            
+            # Try to access the uploaded file
+            full_url = f"{self.base_url}{file_url}"
+            print(f"   Accessing document at: {full_url}")
+            
+            try:
+                response = requests.get(full_url)
+                if response.status_code == 200:
+                    print("   ✅ Document accessible via static files")
+                    return True
+                else:
+                    print(f"   ❌ Document not accessible - Status: {response.status_code}")
+                    return False
+            except Exception as e:
+                print(f"   ❌ Error accessing document: {str(e)}")
+                return False
+        else:
+            print("   ❌ No documents found in file")
+            return False
+
+    def test_document_deletion(self):
+        """Test document deletion functionality"""
+        if not self.created_file_id:
+            print("❌ No file ID available for document deletion testing")
+            return False
+            
+        # First get the file to see its documents
+        success, file_data = self.run_test(
+            "Get File for Document Deletion",
+            "GET",
+            f"files/{self.created_file_id}",
+            200
+        )
+        
+        if success and 'documents' in file_data and file_data['documents']:
+            # Delete the first document (index 0)
+            success, response = self.run_test(
+                "Delete Document",
+                "DELETE",
+                f"files/{self.created_file_id}/documents/0",
+                200
+            )
+            
+            if success:
+                print("   ✅ Document deleted successfully")
+                return True
+            return False
+        else:
+            print("   ❌ No documents found to delete")
+            return False
+
+    def test_bulk_upload_turkish_chars(self):
+        """Test bulk upload functionality with Turkish characters"""
+        # Create CSV content with Turkish characters
+        csv_content = """DOSYA NO;BORÇLU;İCRA DAİRESİ;İL;TEBLİGAT ÇIKIŞ TARİHİ;KESİNLEŞME TARİHİ;BİZİM ALACAĞIMIZ;DOSYA BORCU;BİZE YAPTIĞI ÖDEMELER;ÖDEME PLANI;ALACAKLI İCRA DOSYASI;SGK;BANKA YAZILARI;TAKAS BANK;POSTA ÇEKİ;ARAÇ;TAŞINMAZ DURUMU;İNFO
+2024/BULK001;Mehmet Şükrü ÖZTÜRK;İstanbul 1. İcra Dairesi;İSTANBUL;01.01.2024;15.01.2024;75000;100000;5000;Taksitli;Var;Aktif;Gönderildi;Var;Yok;Otomobil;Daire;Türkçe karakter testi: İıŞşĞğÜüÖöÇç
+2024/BULK002;Ayşe Gül ÇELİK;Ankara 2. İcra Dairesi;ANKARA;05.01.2024;20.01.2024;60000;80000;0;Peşin;Yok;Pasif;Beklemede;Yok;Var;Yok;Arsa;Test notları"""
+        
+        # Create form data for bulk upload
+        files = {
+            'file': ('test_turkish_bulk.csv', csv_content.encode('utf-8'), 'text/csv')
+        }
+        
+        # Add form data
+        data = {
+            'main_category': 'Senet İcraları',
+            'sub_category': 'Inhouse'
+        }
+        
+        url = f"{self.base_url}/api/files/bulk-upload"
+        headers = {}
+        if self.token:
+            headers['Authorization'] = f'Bearer {self.token}'
+
+        self.tests_run += 1
+        print(f"\n🔍 Testing Bulk Upload with Turkish Characters...")
+        print(f"   URL: {url}")
+        
+        try:
+            response = requests.post(url, files=files, data=data, headers=headers)
+            
+            success = response.status_code == 200
+            if success:
+                self.tests_passed += 1
+                print(f"✅ Passed - Status: {response.status_code}")
+                try:
+                    response_data = response.json()
+                    print(f"   Bulk upload: {response_data.get('success_count')} successful, {response_data.get('error_count', 0)} errors")
+                    if response_data.get('errors'):
+                        print(f"   Errors: {response_data['errors'][:3]}")  # Show first 3 errors
+                    return response_data.get('success_count', 0) > 0
+                except:
+                    return True
+            else:
+                print(f"❌ Failed - Expected 200, got {response.status_code}")
+                try:
+                    error_data = response.json()
+                    print(f"   Error: {error_data}")
+                except:
+                    print(f"   Error: {response.text}")
+                return False
+
+        except Exception as e:
+            print(f"❌ Failed - Error: {str(e)}")
+            return False
 
     def test_delete_file(self):
         """Test deleting an execution file"""
