@@ -81,6 +81,12 @@ class Vehicle(BaseModel):
     has_seizure: bool = False
     value: Optional[float] = None
 
+class Document(BaseModel):
+    filename: str
+    file_url: str
+    file_type: str
+    uploaded_at: str
+
 class ExecutionFile(BaseModel):
     model_config = ConfigDict(extra="ignore")
     id: str = Field(default_factory=lambda: str(uuid.uuid4()))
@@ -112,6 +118,7 @@ class ExecutionFile(BaseModel):
     bank_accounts: List[BankAccount] = []
     properties: List[Property] = []
     vehicles: List[Vehicle] = []
+    documents: List[Document] = []
     notes: Optional[str] = None
     created_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
     updated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
