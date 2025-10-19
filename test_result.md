@@ -270,9 +270,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Backend testing completed - all critical APIs working"
-    - "Frontend testing needed for UI integration"
-  stuck_tasks: []
+    - "Frontend UI testing completed with critical authentication issue identified"
+    - "Road Show accordion table expansion needs fixing"
+  stuck_tasks: 
+    - "Convert RoadShowPage to table format with city grouping"
   test_all: false
   test_priority: "high_first"
 
