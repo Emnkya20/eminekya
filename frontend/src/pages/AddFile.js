@@ -479,11 +479,19 @@ const AddFile = () => {
                   </Button>
                 </div>
                 <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-                  <Input
-                    placeholder="Banka Adı"
-                    value={account.bank_name}
-                    onChange={(e) => updateBankAccount(index, 'bank_name', e.target.value)}
-                  />
+                  <Select 
+                    value={account.bank_name} 
+                    onValueChange={(value) => updateBankAccount(index, 'bank_name', value)}
+                  >
+                    <SelectTrigger>
+                      <SelectValue placeholder="Banka Seçin" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      {banks.map((bank, idx) => (
+                        <SelectItem key={idx} value={bank}>{bank}</SelectItem>
+                      ))}
+                    </SelectContent>
+                  </Select>
                   <Input
                     placeholder="Hesap Numarası"
                     value={account.account_number}
