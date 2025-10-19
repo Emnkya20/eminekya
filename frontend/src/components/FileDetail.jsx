@@ -1,7 +1,7 @@
 
 import React, { useState, useEffect, useRef } from 'react';
     import { motion } from 'framer-motion';
-    import { User, DollarSign, Edit, Trash2, Save, X, Building, Calendar, Info, Banknote, ListTodo, FileType, Route, GitBranch, Package, SquareGantt as SquareGanttChart, MapPin, Upload, File, Home, Car, AlertTriangle, ShieldQuestion, CalendarOff, MessageSquare as MessageSquareWarning, PlusCircle, Paperclip } from 'lucide-react';
+    import { User, DollarSign, Edit, Trash2, Save, X, Building, Calendar, Info, Banknote, ListTodo, FileType, Route, GitBranch, Package, GanttChart as SquareGanttChart, MapPin, Upload, File, Home, Car, AlertTriangle, ShieldQuestion, CalendarOff, MessageSquare as MessageSquareWarning, PlusCircle, Paperclip } from 'lucide-react';
     import { Button } from '@/components/ui/button';
     import {
       AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent,
