@@ -249,7 +249,7 @@
                                 </aside>
                             </section>
                         </motion.div>
-                    </div>
+                    </main>
                     <UserDialog isOpen={isUserDialogOpen} onClose={() => setIsUserDialogOpen(false)} onSave={handleSaveUser} user={editingUser} />
                     <AlertDialog open={!!deletingUser} onOpenChange={() => setDeletingUser(null)}>
                         <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Kullanıcıyı Sil</AlertDialogTitle><AlertDialogDescription>'{deletingUser?.username}' kullanıcısını silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</AlertDialogDescription></AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>İptal</AlertDialogCancel><AlertDialogAction onClick={() => handleDeleteUser(deletingUser)} className="bg-red-600 hover:bg-red-700">Sil</AlertDialogAction></AlertDialogFooter></AlertDialogContent>
