@@ -219,13 +219,10 @@ metadata:
 
 test_plan:
   current_focus:
-    - "Test Inhouse page loads with statistics and table"
-    - "Test Road Show page loads with city grouping"
-    - "Test document upload in FileDetail"
-    - "Test Turkish bank dropdown in AddFile"
-    - "Test Turkish character encoding in bulk upload"
+    - "Backend testing completed - all critical APIs working"
+    - "Frontend testing needed for UI integration"
   stuck_tasks: []
-  test_all: true
+  test_all: false
   test_priority: "high_first"
 
 agent_communication:
