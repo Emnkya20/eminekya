@@ -360,14 +360,26 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                   </Button>
                   {hasEditPermission && selectedRows.size > 0 && (
                     <AlertDialog>
-                      <AlertDialogTrigger asChild><Button variant="destructive"><Trash2 className="w-4 h-4 mr-2" /> Seçili ({selectedRows.size}) Dosyayı Sil</Button></AlertDialogTrigger>
-                      <AlertDialogContent><AlertDialogHeader><AlertDialogTitle>Seçili Dosyaları Sil</AlertDialogTitle>
-                        <AlertDialogDescription>{selectedRows.size} adet dosyayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.</AlertDialogDescription>
-                      </AlertDialogHeader><AlertDialogFooter><AlertDialogCancel>İptal</AlertDialogCancel><AlertDialogAction onClick={handleBulkDelete}>Evet, Sil</AlertDialogAction></AlertDialogFooter>
+                      <AlertDialogTrigger asChild>
+                        <Button variant="destructive" aria-label={`${selectedRows.size} dosyayı sil`}>
+                          <Trash2 className="w-4 h-4 mr-2" aria-hidden="true" /> Seçili ({selectedRows.size}) Dosyayı Sil
+                        </Button>
+                      </AlertDialogTrigger>
+                      <AlertDialogContent>
+                        <AlertDialogHeader>
+                          <AlertDialogTitle>Seçili Dosyaları Sil</AlertDialogTitle>
+                          <AlertDialogDescription>
+                            {selectedRows.size} adet dosyayı silmek istediğinizden emin misiniz? Bu işlem geri alınamaz.
+                          </AlertDialogDescription>
+                        </AlertDialogHeader>
+                        <AlertDialogFooter>
+                          <AlertDialogCancel>İptal</AlertDialogCancel>
+                          <AlertDialogAction onClick={handleBulkDelete}>Evet, Sil</AlertDialogAction>
+                        </AlertDialogFooter>
                       </AlertDialogContent>
                     </AlertDialog>
                   )}
-                </div>
+                </nav>
               </motion.div>
 
               <motion.div layout className="bg-white rounded-2xl shadow-lg border border-slate-200">
