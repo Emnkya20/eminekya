@@ -6,6 +6,8 @@ import Login from "./pages/Login";
 import CategorySelection from "./pages/CategorySelection";
 import Dashboard from "./pages/Dashboard";
 import CategoryDashboard from "./pages/CategoryDashboard";
+import InhousePage from "./pages/InhousePage";
+import RoadShowPage from "./pages/RoadShowPage";
 import FileList from "./pages/FileList";
 import FileDetail from "./pages/FileDetail";
 import AddFile from "./pages/AddFile";
