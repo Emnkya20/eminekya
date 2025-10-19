@@ -458,7 +458,11 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                             {subtype === 'all' && <TableCell onClick={() => setSelectedFile(file)}><span className={`px-2 py-1 text-xs font-semibold rounded-full ${file.subtype === 'inhouse' || file.subtype === 'tamdaire' ? 'bg-blue-100 text-blue-800' : 'bg-purple-100 text-purple-800'}`}>{subtypeNames[file.subtype] || file.subtype}</span></TableCell>}
                             <TableCell onClick={() => setSelectedFile(file)}>
                               <div className="flex items-center gap-2">
-                                {isClosed ? <CheckCircle className="w-5 h-5 text-green-500" /> : <AlertCircle className="w-5 h-5 text-orange-500" />}
+                                {isClosed ? (
+                                  <CheckCircle className="w-5 h-5 text-green-500" aria-label="Kapalı" />
+                                ) : (
+                                  <AlertCircle className="w-5 h-5 text-orange-500" aria-label="Aktif" />
+                                )}
                                 <span className="hidden sm:inline">{isClosed ? file.closureType || 'Kapalı' : 'Aktif'}</span>
                               </div>
                             </TableCell>
