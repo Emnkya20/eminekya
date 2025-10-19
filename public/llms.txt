@@ -1,0 +1,6 @@
+## Pages
+- [| Akropol Termal İcra Takip Sistemi](/tracking): İcra dosyalarınızı kolayca takip edin.
+- [Ana Sayfa | Akropol Termal İcra Takip Sistemi](/selection): Takip edilecek modülü seçin.
+- [Giriş | Akropol Termal İcra Takip Sistemi](/login): No description available
+- [Sistem Ayarları | Akropol Termal İcra Takip Sistemi](/settings): No description available
+- [Yönetim Paneli | Akropol Termal İcra Takip Sistemi](/admin): No description available
