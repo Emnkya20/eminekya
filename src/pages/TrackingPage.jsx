@@ -426,7 +426,15 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                         const isClosed = file.fileStatus === 'Kapalı';
                         return (
                           <TableRow key={file.id} data-state={selectedRows.has(file.id) ? 'selected' : ''} className="cursor-pointer whitespace-nowrap">
-                            {hasEditPermission && (<TableCell onClick={(e) => e.stopPropagation()} className="sticky left-0 bg-white z-10"><Checkbox onCheckedChange={() => handleRowSelect(file.id)} checked={selectedRows.has(file.id)} /></TableCell>)}
+                            {hasEditPermission && (
+                              <TableCell onClick={(e) => e.stopPropagation()} className="sticky left-0 bg-white z-10">
+                                <Checkbox 
+                                  onCheckedChange={() => handleRowSelect(file.id)} 
+                                  checked={selectedRows.has(file.id)}
+                                  aria-label={`${file.personName || ''} ${file.personSurname || ''} dosyasını seç`} 
+                                />
+                              </TableCell>
+                            )}
                             <TableCell onClick={() => setSelectedFile(file)} className="sticky left-[50px] bg-white z-10">{file.sira || index + 1}</TableCell>
                             <TableCell onClick={() => setSelectedFile(file)} className="font-medium sticky left-[120px] bg-white z-10">{`${file.personName || ''} ${file.personSurname || ''}`}</TableCell>
                             <TableCell onClick={() => setSelectedFile(file)}>{file.bailiffOffice || '-'}</TableCell>
