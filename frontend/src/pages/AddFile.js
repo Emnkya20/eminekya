@@ -15,6 +15,7 @@ import { ArrowLeft, Plus, Trash2 } from 'lucide-react';
 const AddFile = () => {
   const navigate = useNavigate();
   const [loading, setLoading] = useState(false);
+  const [banks, setBanks] = useState([]);
   const [formData, setFormData] = useState({
     main_category: 'Senet İcraları',
     sub_category: 'Inhouse',
