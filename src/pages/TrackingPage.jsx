@@ -504,7 +504,7 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                     onClose={() => setSelectedFile(null)} isAdmin={hasEditPermission} type={type} />
                 </motion.div>)}
               </AnimatePresence>
-            </div>
+            </main>
             {hasEditPermission && (<AddFileDialog isOpen={isAddDialogOpen} onClose={() => setIsAddDialogOpen(false)} onAdd={handleAddFile} type={type} />)}
 
             <Dialog open={isReportFilterOpen} onOpenChange={setIsReportFilterOpen}>
