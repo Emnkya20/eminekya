@@ -1,0 +1,129 @@
+<analysis>
+The AI engineer successfully initiated and iteratively developed a Turkish icra dosyası (execution file) tracking system using a FastAPI, React, MongoDB stack. The development progressed through several stages: initial setup, implementing core CRUD operations, handling bulk uploads, and progressively refining the UI and data model based on user feedback. Key challenges involved expanding the data model to include numerous fields, restructuring the application with nested categories (e.g., Senet İcraları / Yıldat İcraları, Inhouse / Road Show), and resolving persistent Turkish character encoding issues during CSV imports and display. The engineer also debugged React rendering errors related to form validation and began implementing separate performance pages for Inhouse and Road Show categories, which is where the trajectory currently stands.
+</analysis>
+
+<product_requirements>
+The user requested an execution file tracking system (icra dosyası takip sistemi) with the following features:
+-   **Authentication**: Username and password for access.
+-   **Data Entry**: Manual and bulk processing (Excel/CSV upload) for file numbers, debtor names/surnames, bank accounts, presence of funds, properties, seizures, execution file amount, paid amount, remaining debt, and vehicle information.
+-   **Reporting/Display**: View execution file details, dashboard statistics.
+-   **Missing Fields (Iteration 1 Addition)**: Added fields for Execution Office, Notification Date, Finalization Date, Payment Plan, Creditor Execution Files, SGK Status, Takas Bank, Postal Check, City, and Our Receivable Amount.
+-   **Categories & Grouping (Iteration 2 & 3 Addition)**:
+    -   Primary categories: Bölge İcraları (Regional Executions) and Inhouse.
+    -   Detailed notes for seizure rank, payment promises (dates, amounts), total file amount, and firm's receivable amount.
+    -   City-based filtering and statistics on the dashboard.
+    -   Later refined to main categories: İcralık Senetler (Promissory Note Executions) and İcralık Yıldatlar (Annual Fee Executions).
+    -   Sub-categories for İcralık Senetler: Inhouse and Road Show.
+    -   Sub-categories for İcralık Yıldatlar: Tam Daire (Full Flat) and Devremülk (Timeshare).
+    -   Ability to click categories/sub-categories to view individual entries and their details.
+-   **UI & Naming**:
+    -   Application name: Akropol Termal İcra Takibi.
+    -   Display specific fields: debtor name, file number, city of execution, finalization date, file debt, firm's receivable, banks, properties, SGK record, vehicle record, seizure status (count if multiple), postal check account.
+    -   Change Toplam Borç (Total Debt) label to Kalan Borç (Remaining Debt).
+-   **Data Quality**: Fix Turkish character encoding issues in uploaded data.
+-   **User Experience**: Separate pages for Inhouse and Road Show performances, where all records can be viewed.
+-   **Further Enhancements (Requested but not fully implemented)**: Document upload, dedicated notes section, dropdown for Turkish banks, detailed statistics under Inhouse/Road Show with city grouping for Road Show.
+</product_requirements>
+
+<key_technical_concepts>
+-   **FastAPI**: Python web framework for backend API.
+-   **React**: JavaScript library for building the frontend UI.
+-   **MongoDB**: NoSQL database for data storage.
+-   **Pydantic**: Data validation and settings management (used for MongoDB models).
+-   **Tailwind CSS & Shadcn UI**: Styling and UI component library.
+-   ****: Python library for reading/writing Excel files.
+-   ****: Asynchronous Python driver for MongoDB.
+-   **backend                          RUNNING   pid 39, uptime 0:00:05
+code-server                      STOPPED   Not started
+frontend                         STOPPED   Oct 19 06:53 AM
+mongodb                          RUNNING   pid 41, uptime 0:00:05
+nginx-code-proxy                 RUNNING   pid 38, uptime 0:00:05
+supervisor> **: Process control system for managing backend/frontend services.
+-   ****: Command-line tool for transferring data with URLs (used for API testing).
+-   ****: External agent used for comprehensive end-to-end testing.
+</key_technical_concepts>
+
+<code_architecture>
+The application follows a standard full-stack architecture with a React frontend and a FastAPI backend, interacting with a MongoDB database.
+
+
+
+-   
+    -   **Summary of why important**: This is the core of the backend, containing FastAPI application, Pydantic models for data (e.g., , , ), database interactions (MongoDB), and API endpoints for authentication, CRUD operations on execution files, dashboard statistics, and bulk uploads (Excel/CSV).
+    -   **Changes made**:
+        -   Expanded  and  models to include new fields like , , , , , , , , , , , , , , , .
+        -   Updated  model to include category-specific counts and sums, as well as city-based statistics for Road Show.
+        -   Modified  endpoint to calculate and return these new statistics.
+        -   Updated  (both CSV and Excel parsing logic) to handle the new fields, default categories, and attempted to fix Turkish character encoding.
+        -   Added  list.
+-   
+    -   **Summary of why important**: Defines the main React application component and sets up routing for different pages.
+    -   **Changes made**: Added routes for , , and most recently,  and .  was set as the new landing page.
+-   
+    -   **Summary of why important**: Provides a consistent layout for the application, including navigation.
+    -   **Changes made**: Updated navigation links to point to the new category-based dashboard and later to .
+-   
+    -   **Summary of why important**: Handles user authentication.
+    -   **Changes made**: None explicitly shown, but implied to be functional.
+-   
+    -   **Summary of why important**: Displays overall application statistics.
+    -   **Changes made**: Initially updated to show category cards and Distribution by City card. Later, some of its functionality was absorbed by .
+-   
+    -   **Summary of why important**: Allows manual creation/addition of new execution files.
+    -   **Changes made**:
+        -   Added numerous input fields for the newly introduced execution file attributes.
+        -   Updated form submission logic to correctly parse numerical fields and handle backend validation errors.
+        -   Updated default category selection.
+        -   Changed Toplam Borç label to Kalan Borç. Started implementing Turkish bank dropdown.
+-   
+    -   **Summary of why important**: Displays detailed information for a specific execution file.
+    -   **Changes made**: Updated to show all newly added fields and category information.
+-   
+    -   **Summary of why important**: Facilitates uploading execution file data via Excel or CSV.
+    -   **Changes made**:
+        -   Initially updated to handle both Excel and CSV formats.
+        -   Added UI elements for selecting  and  before uploading, and updated the upload function to send these parameters to the backend.
+        -   Attempted to fix Turkish character encoding.
+-   
+    -   **Summary of why important**: Acts as a new landing page where users choose between main categories (Senet İcraları / Yıldat İcraları).
+    -   **Changes made**: Created from scratch to present the top-level category choices.
+-   
+    -   **Summary of why important**: Displays execution files filtered by selected categories and sub-categories, including accordions for grouping.
+    -   **Changes made**:
+        -   Created and iteratively rewritten to handle dynamic category filtering based on URL parameters.
+        -   Implemented accordions for sub-categories (Inhouse, Road Show, Tam Daire, Devremülk).
+        -   Updated to display specific details for each file as requested by the user.
+        -   Added city-based grouping for Road Show files.
+-   
+    -   **Summary of why important**: Intended to be a dedicated page for viewing Inhouse performance.
+    -   **Changes made**: Created as an empty file.
+-   
+    -   **Summary of why important**: Intended to be a dedicated page for viewing Road Show performance.
+    -   **Changes made**: Created as an empty file.
+</code_architecture>
+
+<pending_tasks>
+-   Complete the Turkish bank dropdown in .
+-   Implement document upload functionality for files.
+-   Create a dedicated notes page/section for execution files.
+-   Fully resolve Turkish character encoding issues for existing and future uploads.
+-   Complete the implementation and integration of  and  to display respective performance data.
+-   Display statistics for Inhouse and Road Show categories (total files, total debt, paid, remaining) as requested.
+</pending_tasks>
+
+<current_work>
+Immediately before this summary request, the AI engineer was addressing user feedback regarding the lack of separate pages for viewing Inhouse and Road Show performances. The user also reiterated that previous changes related to displaying information and fixing errors were not visible or functional as expected.
+
+The AI engineer's most recent actions were:
+1.  Acknowledging the user's feedback about errors and the need for separate Inhouse and Road Show performance pages.
+2.  Checking backend logs and restarting the backend service (, , ). This was in response to an identified  WARNING, though the engineer assessed it was working despite the warning.
+3.  Creating two new frontend pages:
+    -   
+    -   
+4.  The current task is to integrate these newly created pages by adding their routes to , which was the last recorded action ().
+</current_work>
+
+<optional_next_step>
+Add routes for  and  in .
+</optional_next_step>
+
