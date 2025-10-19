@@ -110,7 +110,7 @@
         );
     };
 
-    const AdminPage = () => {
+    function AdminPage() {
         const navigate = useNavigate();
         const { signOut } = useAuth();
         const [users, setUsers] = useState([]);
