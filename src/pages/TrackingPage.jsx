@@ -382,9 +382,10 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                 </nav>
               </motion.div>
 
-              <motion.div layout className="bg-white rounded-2xl shadow-lg border border-slate-200">
+              <motion.section layout className="bg-white rounded-2xl shadow-lg border border-slate-200" aria-label="Dosya listesi">
                 <div className="overflow-x-auto">
                   <Table className="min-w-max">
+                    <caption className="sr-only">İcra dosyaları listesi</caption>
                     <TableHeader>
                       <TableRow>
                         {hasEditPermission && (<TableHead className="w-[50px] sticky left-0 bg-white z-10"><Checkbox onCheckedChange={handleSelectAll} checked={filteredFiles.length > 0 && selectedRows.size === filteredFiles.length} /></TableHead>)}
