@@ -345,6 +345,67 @@ const FileDetail = () => {
                 <p className="text-gray-500 text-sm">Kayıtlı araç yok</p>
               )}
             </Card>
+
+            <Card className="p-6">
+              <div className="flex items-center justify-between mb-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-lg bg-amber-100 flex items-center justify-center">
+                    <FileText className="text-amber-600" size={20} />
+                  </div>
+                  <h3 className="text-lg font-semibold">Belgeler</h3>
+                </div>
+                <Button 
+                  size="sm" 
+                  onClick={() => fileInputRef.current?.click()}
+                  disabled={uploading}
+                >
+                  <Upload className="mr-2" size={16} />
+                  {uploading ? 'Yükleniyor...' : 'Belge Ekle'}
+                </Button>
+                <input
+                  ref={fileInputRef}
+                  type="file"
+                  className="hidden"
+                  accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png,.gif,.bmp"
+                  onChange={handleFileUpload}
+                />
+              </div>
+              {file?.documents?.length > 0 ? (
+                <div className="space-y-2">
+                  {file.documents.map((doc, idx) => (
+                    <div key={idx} className="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+                      <div className="flex items-center gap-3 flex-1">
+                        <FileText className="text-gray-400" size={20} />
+                        <div className="flex-1">
+                          <p className="font-medium text-sm">{doc.filename}</p>
+                          <p className="text-xs text-gray-500">
+                            {doc.file_type} • {new Date(doc.uploaded_at).toLocaleDateString('tr-TR')}
+                          </p>
+                        </div>
+                      </div>
+                      <div className="flex gap-2">
+                        <a
+                          href={`${process.env.REACT_APP_BACKEND_URL}${doc.file_url}`}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="p-2 hover:bg-gray-200 rounded"
+                        >
+                          <Download size={16} className="text-blue-600" />
+                        </a>
+                        <button
+                          onClick={() => handleDeleteDocument(idx)}
+                          className="p-2 hover:bg-gray-200 rounded"
+                        >
+                          <Trash2 size={16} className="text-red-600" />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              ) : (
+                <p className="text-gray-500 text-sm">Yüklenmiş belge yok</p>
+              )}
+            </Card>
           </div>
         </div>
       </div>
