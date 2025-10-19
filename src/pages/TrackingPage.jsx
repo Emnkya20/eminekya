@@ -325,12 +325,17 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                   </div>
 
                   {hasEditPermission && (
-                    <div className="flex gap-3 w-full md:w-auto shrink-0">
-                      <motion.button whileHover={{ scale: 1.05 }} whileTap={{ scale: 0.95 }} onClick={() => setIsAddDialogOpen(true)}
-                        className="flex items-center justify-center flex-1 gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-blue-500/50 transition-all">
-                        <Plus className="w-5 h-5" /><span>Yeni Dosya</span>
+                    <nav className="flex gap-3 w-full md:w-auto shrink-0" aria-label="Dosya işlemleri">
+                      <motion.button 
+                        whileHover={{ scale: 1.05 }} 
+                        whileTap={{ scale: 0.95 }} 
+                        onClick={() => setIsAddDialogOpen(true)}
+                        className="flex items-center justify-center flex-1 gap-2 px-4 py-3 bg-gradient-to-r from-blue-500 to-blue-600 text-white rounded-xl font-semibold shadow-lg hover:shadow-blue-500/50 transition-all"
+                        aria-label="Yeni dosya ekle"
+                      >
+                        <Plus className="w-5 h-5" aria-hidden="true" /><span>Yeni Dosya</span>
                       </motion.button>
-                    </div>
+                    </nav>
                   )}
                 </div>
 
