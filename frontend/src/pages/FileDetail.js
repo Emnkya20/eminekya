@@ -41,6 +41,53 @@ const FileDetail = () => {
     }).format(amount);
   };
 
+  const handleFileUpload = async (event) => {
+    const selectedFile = event.target.files[0];
+    if (!selectedFile) return;
+
+    const formData = new FormData();
+    formData.append('file', selectedFile);
+
+    setUploading(true);
+    try {
+      const headers = {
+        'Authorization': `Bearer ${localStorage.getItem('token')}`
+      };
+
+      await axios.post(
+        `${API}/files/${id}/upload-document`,
+        formData,
+        { headers }
+      );
+
+      toast.success('Belge başarıyla yüklendi');
+      fetchFile();
+    } catch (error) {
+      toast.error(error.response?.data?.detail || 'Belge yüklenirken hata oluştu');
+    } finally {
+      setUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
+  const handleDeleteDocument = async (documentIndex) => {
+    if (!confirm('Bu belgeyi silmek istediğinize emin misiniz?')) return;
+
+    try {
+      await axios.delete(
+        `${API}/files/${id}/documents/${documentIndex}`,
+        { headers: getAuthHeaders() }
+      );
+
+      toast.success('Belge başarıyla silindi');
+      fetchFile();
+    } catch (error) {
+      toast.error('Belge silinirken hata oluştu');
+    }
+  };
+
   if (loading) {
     return (
       <Layout>
