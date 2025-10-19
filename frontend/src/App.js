@@ -95,6 +95,14 @@ function App() {
             path="/bulk-upload"
             element={isAuthenticated ? <BulkUpload /> : <Navigate to="/login" />}
           />
+          <Route
+            path="/inhouse"
+            element={isAuthenticated ? <InhousePage /> : <Navigate to="/login" />}
+          />
+          <Route
+            path="/roadshow"
+            element={isAuthenticated ? <RoadShowPage /> : <Navigate to="/login" />}
+          />
         </Routes>
       </BrowserRouter>
     </div>
