@@ -233,6 +233,40 @@ class DashboardStats(BaseModel):
     yildat_devremulk_by_city: List[dict]
     cities: List[dict]
 
+# Turkish Banks List
+TURKISH_BANKS = [
+    "Türkiye Cumhuriyeti Ziraat Bankası",
+    "Türkiye Halk Bankası",
+    "Türkiye Vakıflar Bankası",
+    "Akbank",
+    "Garanti BBVA",
+    "İş Bankası",
+    "Yapı Kredi Bankası",
+    "QNB Finansbank",
+    "Denizbank",
+    "TEB (Türk Ekonomi Bankası)",
+    "ING Bank",
+    "Türk Telekom (Albaraka Türk)",
+    "Kuveyt Türk",
+    "Vakıf Katılım Bankası",
+    "Ziraat Katılım Bankası",
+    "HSBC",
+    "Citibank",
+    "Anadolubank",
+    "Şekerbank",
+    "Fibabanka",
+    "Alternatifbank",
+    "Burgan Bank",
+    "ICBC Turkey Bank",
+    "Aktif Yatırım Bankası",
+    "Nurol Yatırım Bankası",
+    "Odeabank",
+    "Turkish Bank",
+    "Türkiye Finans Katılım Bankası",
+    "PTT Bank",
+    "Diğer"
+]
+
 # Helper Functions
 def hash_password(password: str) -> str:
     return pwd_context.hash(password)
