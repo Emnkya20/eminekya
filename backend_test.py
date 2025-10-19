@@ -307,7 +307,7 @@ class IcraFileAPITester:
             return False
             
         # Create a simple test PDF content (mock)
-        test_content = b"Mock PDF content for testing - Turkish chars: İıŞşĞğÜüÖöÇç"
+        test_content = "Mock PDF content for testing - Turkish chars: İıŞşĞğÜüÖöÇç".encode('utf-8')
         
         # Test document upload
         files = {
