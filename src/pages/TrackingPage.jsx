@@ -311,9 +311,17 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 
                 <div className="flex flex-col md:flex-row gap-4 items-center justify-between mb-6">
                   <div className="relative flex-grow w-full">
-                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" />
-                    <input type="text" placeholder="Dosya no, borçlu adı, icra dairesi veya il ile ara..." value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)}
-                      className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500" />
+                    <label htmlFor="search-input" className="sr-only">Dosya ara</label>
+                    <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-slate-400 w-5 h-5" aria-hidden="true" />
+                    <input 
+                      id="search-input"
+                      type="search" 
+                      placeholder="Dosya no, borçlu adı, icra dairesi veya il ile ara..." 
+                      value={searchTerm} 
+                      onChange={(e) => setSearchTerm(e.target.value)}
+                      className="w-full pl-10 pr-4 py-3 bg-white border border-slate-300 rounded-xl text-slate-800 placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-blue-500"
+                      aria-label="Dosyalarda arama yapın" 
+                    />
                   </div>
 
                   {hasEditPermission && (
