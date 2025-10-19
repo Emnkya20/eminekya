@@ -295,17 +295,19 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
         <>
           <Helmet>
             <title>{pageTitle} | Akropol Termal İcra Takip Sistemi</title>
-            <meta name="description" content="İcra dosyalarınızı kolayca takip edin." />
+            <meta name="description" content="İcra dosyalarınızı kolayca takip edin ve yönetin." />
           </Helmet>
 
           <div className="min-h-screen pb-8 bg-slate-50 text-slate-800">
             <Header onLogout={signOut} showLogout={true} />
-            <div className="container mx-auto px-4 py-8">
+            <main className="container mx-auto px-4 py-8" role="main">
               <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="mb-8">
-                <div className="flex items-center mb-6">
-                  <Button variant="outline" className="mr-4" onClick={() => navigate('/select')}><ArrowLeft className="w-4 h-4 mr-2" /> Geri</Button>
+                <header className="flex items-center mb-6">
+                  <Button variant="outline" className="mr-4" onClick={() => navigate('/select')} aria-label="Ana sayfaya geri dön">
+                    <ArrowLeft className="w-4 h-4 mr-2" aria-hidden="true" /> Geri
+                  </Button>
                   <h1 className="text-2xl font-bold text-slate-800">{pageTitle}</h1>
-                </div>
+                </header>
 
                 <div className="flex flex-col md:flex-row gap-4 items-center justify-between mb-6">
                   <div className="relative flex-grow w-full">
