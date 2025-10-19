@@ -480,7 +480,23 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
                 </div>
               </motion.section>
 
-              <AnimatePresence>{selectedFile && (<motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} onClick={() => setSelectedFile(null)} className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40" />)}</AnimatePresence>
+              <AnimatePresence>
+                {selectedFile && (
+                  <div 
+                    onClick={() => setSelectedFile(null)} 
+                    className="fixed inset-0 bg-black/60 backdrop-blur-sm z-40"
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Dosya detayları"
+                  >
+                    <motion.div 
+                      initial={{ opacity: 0 }} 
+                      animate={{ opacity: 1 }} 
+                      exit={{ opacity: 0 }}
+                    />
+                  </div>
+                )}
+              </AnimatePresence>
               <AnimatePresence>
                 {selectedFile && (<motion.div className="fixed top-0 right-0 h-full w-full max-w-2xl bg-slate-50/80 backdrop-blur-xl border-l border-slate-200 shadow-2xl z-50"
                   initial={{ x: "100%" }} animate={{ x: 0 }} exit={{ x: "100%" }} transition={{ type: "spring", stiffness: 300, damping: 30 }} >
