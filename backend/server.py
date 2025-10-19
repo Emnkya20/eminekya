@@ -183,6 +183,7 @@ class ExecutionFileUpdate(BaseModel):
     bank_accounts: Optional[List[BankAccount]] = None
     properties: Optional[List[Property]] = None
     vehicles: Optional[List[Vehicle]] = None
+    documents: Optional[List[Document]] = None
     notes: Optional[str] = None
 
 class DashboardStats(BaseModel):
