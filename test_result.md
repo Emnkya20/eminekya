@@ -219,15 +219,18 @@ frontend:
 
   - task: "Convert RoadShowPage to table format with city grouping"
     implemented: true
-    working: true
+    working: false
     file: "frontend/src/pages/RoadShowPage.js"
-    stuck_count: 0
+    stuck_count: 1
     priority: "high"
-    needs_retesting: true
+    needs_retesting: false
     status_history:
       - working: true
         agent: "main"
         comment: "Completely rewrote RoadShowPage with 4 statistics cards and city-grouped collapsible sections. Each city shows summary stats in header with expandable table below"
+      - working: false
+        agent: "testing"
+        comment: "❌ TESTED: Road Show page has issues. 4 statistics cards working correctly. City-grouped sections found with MapPin icons and city headers showing stats (Toplam Borç, Ödenen, Kalan). Accordion click functionality working BUT city table not expanding properly when accordion is opened. City table not found within expanded accordion sections."
 
   - task: "Add document upload functionality to FileDetail"
     implemented: true
