@@ -113,24 +113,47 @@ class IcraFileAPITester:
         )
         return success
 
+    def test_turkish_banks_api(self):
+        """Test Turkish banks API endpoint"""
+        success, response = self.run_test(
+            "Turkish Banks API",
+            "GET",
+            "banks",
+            200
+        )
+        
+        if success and 'banks' in response:
+            banks = response['banks']
+            print(f"   Found {len(banks)} Turkish banks")
+            # Check for some expected Turkish banks
+            expected_banks = ["Türkiye Cumhuriyeti Ziraat Bankası", "Akbank", "Garanti BBVA"]
+            found_banks = [bank for bank in expected_banks if bank in banks]
+            print(f"   Expected banks found: {len(found_banks)}/{len(expected_banks)}")
+            return len(banks) >= 25  # Should have at least 25 Turkish banks
+        return False
+
     def test_create_execution_file(self):
-        """Test creating an execution file"""
+        """Test creating an execution file with Turkish characters"""
         file_data = {
+            "main_category": "Senet İcraları",
+            "sub_category": "Inhouse", 
             "file_number": f"2024/TEST{datetime.now().strftime('%H%M%S')}",
-            "debtor_name": "Ahmet",
-            "debtor_surname": "Yılmaz",
+            "debtor_name": "Mehmet Şükrü",
+            "debtor_surname": "Öztürk",
             "debtor_tc_no": "12345678901",
+            "execution_office": "İstanbul 1. İcra Dairesi",
+            "city": "İstanbul",
             "total_debt": 50000.0,
             "paid_amount": 10000.0,
             "file_status": "Aktif",
             "bank_accounts": [
                 {
-                    "bank_name": "Test Bankası",
+                    "bank_name": "Türkiye İş Bankası",
                     "account_number": "123456789",
                     "iban": "TR123456789012345678901234",
                     "has_balance": True,
                     "balance_amount": 5000.0,
-                    "notes": "Test hesap"
+                    "notes": "Test hesap - Türkçe karakter testi: İıŞşĞğÜüÖöÇç"
                 }
             ],
             "properties": [
@@ -140,7 +163,7 @@ class IcraFileAPITester:
                     "title_deed_number": "12345",
                     "has_seizure": False,
                     "value": 500000.0,
-                    "notes": "Test taşınmaz"
+                    "notes": "Test taşınmaz - Türkçe: İıŞşĞğÜüÖöÇç"
                 }
             ],
             "vehicles": [
@@ -154,11 +177,12 @@ class IcraFileAPITester:
                     "value": 200000.0
                 }
             ],
-            "notes": "Test dosyası"
+            "documents": [],
+            "notes": "Test dosyası - Türkçe karakter testi: İıŞşĞğÜüÖöÇç"
         }
         
         success, response = self.run_test(
-            "Create Execution File",
+            "Create Execution File (Turkish chars)",
             "POST",
             "files",
             200,
@@ -168,6 +192,41 @@ class IcraFileAPITester:
         if success and 'id' in response:
             self.created_file_id = response['id']
             print(f"   Created file ID: {self.created_file_id}")
+            # Verify Turkish characters are preserved
+            if response.get('debtor_name') == "Mehmet Şükrü" and response.get('debtor_surname') == "Öztürk":
+                print("   ✅ Turkish characters preserved correctly")
+                return True
+            else:
+                print("   ❌ Turkish characters not preserved correctly")
+                return False
+        return False
+
+    def test_create_roadshow_file(self):
+        """Test creating a Road Show execution file"""
+        file_data = {
+            "main_category": "Senet İcraları",
+            "sub_category": "Road Show", 
+            "file_number": f"2024/ROAD{datetime.now().strftime('%H%M%S')}",
+            "debtor_name": "Ayşe Gül",
+            "debtor_surname": "Çelik",
+            "city": "Ankara",
+            "total_debt": 75000.0,
+            "paid_amount": 5000.0,
+            "file_status": "Aktif",
+            "documents": [],
+            "notes": "Road Show test dosyası"
+        }
+        
+        success, response = self.run_test(
+            "Create Road Show File",
+            "POST",
+            "files",
+            200,
+            data=file_data
+        )
+        
+        if success and 'id' in response:
+            print(f"   Created Road Show file ID: {response['id']}")
             return True
         return False
 
