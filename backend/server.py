@@ -396,6 +396,95 @@ async def delete_file(file_id: str, current_user: dict = Depends(get_current_use
     
     return {"message": "Dosya başarıyla silindi"}
 
+@api_router.post("/files/{file_id}/upload-document")
+async def upload_document(
+    file_id: str,
+    file: UploadFile = File(...),
+    current_user: dict = Depends(get_current_user)
+):
+    # Check if execution file exists
+    exec_file = await db.execution_files.find_one({"id": file_id}, {"_id": 0})
+    if not exec_file:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı")
+    
+    # Validate file type
+    allowed_extensions = ['.pdf', '.doc', '.docx', '.xls', '.xlsx', '.jpg', '.jpeg', '.png', '.gif', '.bmp']
+    file_extension = Path(file.filename).suffix.lower()
+    
+    if file_extension not in allowed_extensions:
+        raise HTTPException(
+            status_code=400, 
+            detail=f"Desteklenmeyen dosya türü. İzin verilen: {', '.join(allowed_extensions)}"
+        )
+    
+    # Generate unique filename
+    unique_filename = f"{uuid.uuid4()}{file_extension}"
+    file_path = ROOT_DIR / "uploads" / unique_filename
+    
+    # Save file
+    try:
+        contents = await file.read()
+        with open(file_path, "wb") as f:
+            f.write(contents)
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=f"Dosya kaydedilemedi: {str(e)}")
+    
+    # Create document object
+    document = {
+        "filename": file.filename,
+        "file_url": f"/uploads/{unique_filename}",
+        "file_type": file_extension,
+        "uploaded_at": datetime.now(timezone.utc).isoformat()
+    }
+    
+    # Update execution file with new document
+    documents = exec_file.get('documents', [])
+    documents.append(document)
+    
+    await db.execution_files.update_one(
+        {"id": file_id},
+        {"$set": {"documents": documents, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"message": "Belge başarıyla yüklendi", "document": document}
+
+@api_router.delete("/files/{file_id}/documents/{document_index}")
+async def delete_document(
+    file_id: str,
+    document_index: int,
+    current_user: dict = Depends(get_current_user)
+):
+    # Check if execution file exists
+    exec_file = await db.execution_files.find_one({"id": file_id}, {"_id": 0})
+    if not exec_file:
+        raise HTTPException(status_code=404, detail="Dosya bulunamadı")
+    
+    documents = exec_file.get('documents', [])
+    
+    if document_index < 0 or document_index >= len(documents):
+        raise HTTPException(status_code=404, detail="Belge bulunamadı")
+    
+    # Get document to delete
+    document = documents[document_index]
+    
+    # Delete file from filesystem
+    try:
+        file_path = ROOT_DIR / "uploads" / Path(document['file_url']).name
+        if file_path.exists():
+            file_path.unlink()
+    except Exception as e:
+        logging.error(f"Error deleting file: {e}")
+    
+    # Remove document from array
+    documents.pop(document_index)
+    
+    await db.execution_files.update_one(
+        {"id": file_id},
+        {"$set": {"documents": documents, "updated_at": datetime.now(timezone.utc).isoformat()}}
+    )
+    
+    return {"message": "Belge başarıyla silindi"}
+
 @api_router.get("/dashboard/stats", response_model=DashboardStats)
 async def get_dashboard_stats(current_user: dict = Depends(get_current_user)):
     files = await db.execution_files.find({}, {"_id": 0}).to_list(10000)
